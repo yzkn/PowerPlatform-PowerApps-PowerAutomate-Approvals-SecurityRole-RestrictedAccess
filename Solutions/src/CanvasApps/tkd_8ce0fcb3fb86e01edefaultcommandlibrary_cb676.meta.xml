@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>tkd_8ce0fcb3fb86e01edefaultcommandlibrary_cb676</Name>
+  <AppVersion>2025-03-21T11:29:05Z</AppVersion>
+  <Status>Ready</Status>
+  <CreatedByClientVersion>3.25032.10.0</CreatedByClientVersion>
+  <MinClientVersion>0.0.0.0</MinClientVersion>
+  <Tags>{"primaryDeviceWidth":"1366","primaryDeviceHeight":"768","sienaVersion":"20250321T072616Z-3.25032.10.0","deviceCapabilities":"","supportsPortrait":"true","supportsLandscape":"true","primaryFormFactor":"Tablet","publisherVersion":"3.25032.10","minimumRequiredApiVersion":"2.2.0","hasComponent":"true","hasUnlockedComponent":"true","isUnifiedRootApp":"false","showStatusBar":"false"}</Tags>
+  <IsCdsUpgraded>0</IsCdsUpgraded>
+  <GalleryItemId xsi:nil="true"></GalleryItemId>
+  <BackgroundColor>RGBA(251,101,60,1)</BackgroundColor>
+  <DisplayName>8ce0fcb3fb86e01e_DefaultCommandLibrary</DisplayName>
+  <Description xsi:nil="true"></Description>
+  <CommitMessage>コマンド デザイナーが保存しました。</CommitMessage>
+  <Publisher xsi:nil="true"></Publisher>
+  <AuthorizationReferences>[]</AuthorizationReferences>
+  <ConnectionReferences>{}</ConnectionReferences>
+  <DatabaseReferences>{"default.cds":{"databaseDetails":{"referenceType":"Environmental","environmentName":"default.cds"},"dataSources":{"承認経路":{"entitySetName":"tkd_approvalroutes","logicalName":"tkd_approvalroute"},"ユーザー ":{"entitySetName":"systemusers","logicalName":"systemuser"},"申請":{"entitySetName":"tkd_applications","logicalName":"tkd_application"}}}}</DatabaseReferences>
+  <AppComponents>[]</AppComponents>
+  <AppComponentDependencies>[]</AppComponentDependencies>
+  <CanConsumeAppPass>1</CanConsumeAppPass>
+  <CanvasAppType>1</CanvasAppType>
+  <BypassConsent>0</BypassConsent>
+  <AdminControlBypassConsent>0</AdminControlBypassConsent>
+  <EmbeddedApp xsi:nil="true"></EmbeddedApp>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <CdsDependencies>{"cdsdependencies":[{"logicalname":"tkd_approvalroute","componenttype":1},{"logicalname":"systemuser","componenttype":1},{"logicalname":"tkd_application","componenttype":1}]}</CdsDependencies>
+  <IsCustomizable>1</IsCustomizable>
+  <BackgroundImageUri>/CanvasApps/tkd_8ce0fcb3fb86e01edefaultcommandlibrary_cb676_BackgroundImageUri</BackgroundImageUri>
+  <DocumentUri>/CanvasApps/tkd_8ce0fcb3fb86e01edefaultcommandlibrary_cb676_DocumentUri.msapp</DocumentUri>
+</CanvasApp>

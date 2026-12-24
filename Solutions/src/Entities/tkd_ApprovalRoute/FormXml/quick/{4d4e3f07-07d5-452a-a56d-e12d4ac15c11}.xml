@@ -1,0 +1,111 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{4d4e3f07-07d5-452a-a56d-e12d4ac15c11}</formid>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{50fefffb-396b-4da8-b6ce-0f9eab2733bf}" IsUserDefined="1">
+          <labels>
+            <label description="" languagecode="1041" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{e41c8d13-409c-49c2-afc8-548cc9487524}">
+                  <labels>
+                    <label description="全般" languagecode="1041" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{de7b750d-7865-4a5a-b73c-20fad2808551}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="表示順" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_order" classid="{C6D124CA-7EDA-4A60-AEA9-7FB8D318B68F}" datafieldname="tkd_order" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{2946d9ba-71f7-4db6-bd86-e8da5caaea14}">
+                        <labels>
+                          <label description="承認経路名" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="tkd_name" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{ec3be73e-0a01-4f79-bd9a-0d8c9d536da5}">
+                        <labels>
+                          <label description="所有者" languagecode="1041" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section name="null_section_3" id="254aab84-cf4b-4739-8206-6e1c553c7a0c" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="1" labelwidth="115">
+                  <labels>
+                    <label description="承認者" languagecode="1041" />
+                  </labels>
+                  <rows>
+                    <row />
+                    <row>
+                      <cell id="{eb918468-1432-47da-9854-328d7ac38f75}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="承認者1" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_approver1" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="tkd_approver1" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{eacf6300-9cf3-4102-81a4-789e1692500b}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="承認者2" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_approver2" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="tkd_approver2" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{f71b8c2a-8394-4b5f-a412-1710a4ae05c8}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="承認者3" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_approver3" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="tkd_approver3" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{10a94328-f321-4146-aa52-8b84034a76e0}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="承認者4" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_approver4" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="tkd_approver4" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{62246016-5a1a-4761-bc8c-12de52076b86}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="承認者5" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_approver5" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="tkd_approver5" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+      <DisplayConditions Order="0" FallbackForm="true">
+        <Everyone />
+      </DisplayConditions>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="情報" languagecode="1041" />
+    </LocalizedNames>
+  </systemform>
+</forms>

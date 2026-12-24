@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<AppModule>
+  <UniqueName>tkd_8ce0fcb3fb86e01e</UniqueName>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <WebResourceId>953b9fac-1e5e-e611-80d6-00155ded156f</WebResourceId>
+  <OptimizedFor></OptimizedFor>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+  <FormFactor>1</FormFactor>
+  <ClientType>4</ClientType>
+  <NavigationType>0</NavigationType>
+  <AppModuleComponents>
+    <AppModuleComponent type="1" schemaName="tkd_application" />
+    <AppModuleComponent type="1" schemaName="tkd_approvalresult" />
+    <AppModuleComponent type="1" schemaName="tkd_approvalroute" />
+    <AppModuleComponent type="1" schemaName="tkd_attachmentfile" />
+    <AppModuleComponent type="1" schemaName="tkd_attachmentimage" />
+    <AppModuleComponent type="62" schemaName="tkd_aa9f6c360a369928" />
+  </AppModuleComponents>
+  <AppModuleRoleMaps>
+    <Role id="{119f245c-3cc8-4b62-b31c-d1a046ced15d}" />
+    <Role id="{979144c2-989b-41a5-a146-6b3ea4130e8c}" />
+    <Role id="{627090ff-40a3-4053-8790-584edc5be201}" />
+    <Role id="{7a37a231-6102-f011-bae3-000d3ace55f2}" />
+    <Role id="{b4d18da2-6102-f011-bae3-000d3ace55f2}" />
+  </AppModuleRoleMaps>
+  <LocalizedNames>
+    <LocalizedName description="承認" languagecode="1041" />
+  </LocalizedNames>
+  <appelements>
+    <appelement uniquename="tkd_tkd_8ce0fcb3fb86e01e_canvasappid_tkd_8ce0fcb3fb86e01edefaultcommandlibrary_cb676">
+      <canvasappid>
+        <name>tkd_8ce0fcb3fb86e01edefaultcommandlibrary_cb676</name>
+      </canvasappid>
+      <iscustomizable>1</iscustomizable>
+      <name>tkd_tkd_8ce0fcb3fb86e01e_canvasappid_tkd_8ce0fcb3fb86e01edefaultcommandlibrary_cb676</name>
+    </appelement>
+  </appelements>
+  <appsettings>
+    <appsetting settingdefinitionid.uniquename="AppChannel">
+      <iscustomizable>1</iscustomizable>
+      <value>1</value>
+    </appsetting>
+  </appsettings>
+</AppModule>

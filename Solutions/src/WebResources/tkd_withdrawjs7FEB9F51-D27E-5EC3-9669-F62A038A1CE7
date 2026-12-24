@@ -1,0 +1,47 @@
+// コマンド「取り下げる」: 確認のあと、テーブル「取り下げ依頼」に 1 行を作る。
+// 提出した申請には書き込めないため、本人の確認と申請の更新は、フロー「レコード作成_取り下げ依頼」が行う。
+var Takeda = window.Takeda || {};
+window.Takeda = Takeda;
+
+Takeda.withdraw = async function (formContext) {
+  const SUBMITTED = 10; // 申請ステータス「提出」
+  const FINISHED = [20, 25, 30, 40, 90]; // 申請結果ステータス: 中止・取り下げ・差し戻し・却下・完了
+  const value = (name) => {
+    const attribute = formContext.getAttribute(name);
+    return attribute ? attribute.getValue() : null;
+  };
+  const plain = (id) => String(id || "").replace(/[{}]/g, "").toLowerCase();
+  const alert = (text) => Xrm.Navigation.openAlertDialog({ title: "取り下げ", text: text });
+
+  if (value("tkd_applicationstatus") !== SUBMITTED) {
+    await alert("提出していない申請は取り下げられません。");
+    return;
+  }
+  if (FINISHED.includes(value("tkd_appricationresultstatus"))) {
+    await alert("承認の処理が終わった申請は取り下げられません。");
+    return;
+  }
+  const applicant = value("tkd_appliedby");
+  if (!applicant || plain(applicant[0].id) !== plain(Xrm.Utility.getGlobalContext().userSettings.userId)) {
+    await alert("取り下げられるのは申請者だけです。");
+    return;
+  }
+  const answer = await Xrm.Navigation.openConfirmDialog({
+    title: "取り下げ",
+    text: "この申請を取り下げますか? 承認の処理は止まり、申請は下書きに戻ります。",
+    confirmButtonLabel: "取り下げる",
+    cancelButtonLabel: "キャンセル",
+  });
+  if (!answer.confirmed) {
+    return;
+  }
+  try {
+    await Xrm.WebApi.createRecord("tkd_withdrawalrequest", {
+      tkd_name: String(value("tkd_subject") || "").slice(0, 200) || "(件名なし)",
+      "tkd_application@odata.bind": "/tkd_applications(" + plain(formContext.data.entity.getId()) + ")",
+    });
+    await alert("取り下げを受け付けました。しばらくしてから画面を更新し、申請ステータスが「下書き保存」になったことを確認してください。");
+  } catch (error) {
+    await alert("取り下げを受け付けられませんでした。" + error.message);
+  }
+};

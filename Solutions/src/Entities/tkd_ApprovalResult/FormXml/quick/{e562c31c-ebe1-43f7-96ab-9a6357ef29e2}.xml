@@ -1,0 +1,87 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{e562c31c-ebe1-43f7-96ab-9a6357ef29e2}</formid>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{142679ac-36bf-416c-8219-d6b3631ef9df}" IsUserDefined="1">
+          <labels>
+            <label description="" languagecode="1041" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{2d132259-3828-4e1d-be94-743c1832883f}">
+                  <labels>
+                    <label description="全般" languagecode="1041" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{f691b87e-447d-4d12-b0cb-8eb278e42e19}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="申請" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_application" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="tkd_application" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{04a4adb1-6dc6-43d4-bc28-fcc75390184f}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="承認順" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_approverorder" classid="{C6D124CA-7EDA-4A60-AEA9-7FB8D318B68F}" datafieldname="tkd_approverorder" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{01034d28-1e70-4661-ba87-9599f3212f9d}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="承認者" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_approver" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="tkd_approver" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{f898d7f5-d63d-4308-abb4-22e5557af5a2}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="承認ステータス" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_approvalstatus" classid="{3EF39988-22BB-4F0B-BBBE-64B5A3748AEE}" datafieldname="tkd_approvalstatus" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{a03e324a-40b1-40a3-b3c9-ccecb93e82d7}" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="承認結果概要" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_summary" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="tkd_summary" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{cf180b7d-902b-4155-8734-9e06c8acba6c}" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="所有者" languagecode="1041" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+      <DisplayConditions Order="0" FallbackForm="true">
+        <Everyone />
+      </DisplayConditions>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="情報" languagecode="1041" />
+    </LocalizedNames>
+  </systemform>
+</forms>

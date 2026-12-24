@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<optionset Name="tkd_appricationresultstatus" localizedName="申請結果ステータス" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <OptionSetType>picklist</OptionSetType>
+  <IsGlobal>1</IsGlobal>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <ExternalTypeName></ExternalTypeName>
+  <displaynames>
+    <displayname description="申請結果ステータス" languagecode="1041" />
+  </displaynames>
+  <Descriptions>
+    <Description description="" languagecode="1041" />
+  </Descriptions>
+  <options>
+    <option value="10" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="提出" languagecode="1041" />
+      </labels>
+      <Descriptions>
+        <Description description="" languagecode="1041" />
+      </Descriptions>
+    </option>
+    <option value="11" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="ロック済" languagecode="1041" />
+      </labels>
+      <Descriptions>
+        <Description description="" languagecode="1041" />
+      </Descriptions>
+    </option>
+    <option value="12" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="進行中" languagecode="1041" />
+      </labels>
+      <Descriptions>
+        <Description description="" languagecode="1041" />
+      </Descriptions>
+    </option>
+    <option value="20" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="中止" languagecode="1041" />
+      </labels>
+      <Descriptions>
+        <Description description="" languagecode="1041" />
+      </Descriptions>
+    </option>
+    <option value="25" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="取り下げ" languagecode="1041" />
+      </labels>
+      <Descriptions>
+        <Description description="" languagecode="1041" />
+      </Descriptions>
+    </option>
+    <option value="30" IsHidden="0">
+      <labels>
+        <label description="差し戻し" languagecode="1041" />
+      </labels>
+      <Descriptions>
+        <Description description="" languagecode="1041" />
+      </Descriptions>
+    </option>
+    <option value="40" IsHidden="0">
+      <labels>
+        <label description="却下" languagecode="1041" />
+      </labels>
+      <Descriptions>
+        <Description description="" languagecode="1041" />
+      </Descriptions>
+    </option>
+    <option value="90" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="完了" languagecode="1041" />
+      </labels>
+      <Descriptions>
+        <Description description="" languagecode="1041" />
+      </Descriptions>
+    </option>
+    <option value="95" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="保留" languagecode="1041" />
+      </labels>
+      <Descriptions>
+        <Description description="" languagecode="1041" />
+      </Descriptions>
+    </option>
+  </options>
+</optionset>

@@ -1,0 +1,493 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "tkd_sharedcommondataserviceforapps_d097f"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_teams-1": {
+        "api": {
+          "name": "shared_teams"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "tkd_sharedteams_e3d6b"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "ログの水準 (tkd_LogLevel)": {
+          "defaultValue": 2,
+          "type": "Int",
+          "metadata": {
+            "schemaName": "tkd_LogLevel",
+            "description": "この数以上のログだけを残す。0 = Trace、1 = Debug、2 = Information、3 = Warning、4 = Error、5 = Critical、6 = 残さない"
+          }
+        }
+      },
+      "triggers": {
+        "取り下げ依頼の行が作成された場合": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "parameters": {
+              "subscriptionRequest/message": 1,
+              "subscriptionRequest/entityname": "tkd_withdrawalrequest",
+              "subscriptionRequest/scope": 4
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          }
+        }
+      },
+      "actions": {
+        "申請を取得する": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "tkd_applications",
+              "recordId": "@triggerOutputs()?['body/_tkd_application_value']"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {}
+        },
+        "取り下げられるか": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@equals(triggerOutputs()?['body/_createdby_value'],outputs('申請を取得する')?['body/_tkd_appliedby_value'])",
+                  true
+                ]
+              },
+              {
+                "equals": [
+                  "@equals(outputs('申請を取得する')?['body/tkd_applicationstatus'],10)",
+                  true
+                ]
+              },
+              {
+                "equals": [
+                  "@contains(createArray(20,25,30,40,90),coalesce(outputs('申請を取得する')?['body/tkd_appricationresultstatus'],0))",
+                  false
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "申請を下書きに戻す": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tkd_applications",
+                  "recordId": "@outputs('申請を取得する')?['body/tkd_applicationid']",
+                  "item/tkd_applicationstatus": 1,
+                  "item/tkd_appricationresultstatus": 25,
+                  "item/ownerid@odata.bind": "/systemusers/@{outputs('申請を取得する')?['body/_tkd_appliedby_value']}"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              },
+              "runAfter": {}
+            },
+            "アクティブな承認結果を一覧にする": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tkd_approvalresults",
+                  "$filter": "_tkd_application_value eq @{outputs('申請を取得する')?['body/tkd_applicationid']} and statecode eq 0"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              },
+              "runAfter": {
+                "申請を下書きに戻す": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "承認結果ごとに繰り返す": {
+              "type": "Foreach",
+              "foreach": "@outputs('アクティブな承認結果を一覧にする')?['body/value']",
+              "actions": {
+                "回答を待っていたか": {
+                  "type": "If",
+                  "expression": {
+                    "less": [
+                      "@items('承認結果ごとに繰り返す')?['tkd_approvalstatus']",
+                      20
+                    ]
+                  },
+                  "actions": {
+                    "取り下げを承認結果に書き込む": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "entityName": "tkd_approvalresults",
+                          "recordId": "@items('承認結果ごとに繰り返す')?['tkd_approvalresultid']",
+                          "item/tkd_summary": "申請者が申請を取り下げました（@{convertTimeZone(utcNow(),'UTC','Tokyo Standard Time','yyyy/MM/dd HH:mm:ss')}）。",
+                          "item/statecode": 1,
+                          "item/statuscode": 2
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                          "operationId": "UpdateOnlyRecord",
+                          "connectionName": "shared_commondataserviceforapps"
+                        }
+                      },
+                      "runAfter": {}
+                    },
+                    "承認者に知らせてあったか": {
+                      "type": "If",
+                      "expression": {
+                        "greaterOrEquals": [
+                          "@items('承認結果ごとに繰り返す')?['tkd_approvalstatus']",
+                          10
+                        ]
+                      },
+                      "actions": {
+                        "承認者を読み取りだけにする": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "parameters": {
+                              "actionName": "ModifyAccess",
+                              "item/Target": "tkd_approvalresults(@{items('承認結果ごとに繰り返す')?['tkd_approvalresultid']})",
+                              "item/PrincipalAccess": {
+                                "AccessMask": "ReadAccess",
+                                "Principal": {
+                                  "@{string('@odata.type')}": "Microsoft.Dynamics.CRM.systemuser",
+                                  "systemuserid": "@{items('承認結果ごとに繰り返す')?['_tkd_approver_value']}"
+                                }
+                              }
+                            },
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                              "operationId": "PerformUnboundAction",
+                              "connectionName": "shared_commondataserviceforapps"
+                            }
+                          },
+                          "runAfter": {}
+                        },
+                        "承認者を取得する": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "parameters": {
+                              "entityName": "systemusers",
+                              "recordId": "@items('承認結果ごとに繰り返す')?['_tkd_approver_value']"
+                            },
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                              "operationId": "GetItem",
+                              "connectionName": "shared_commondataserviceforapps"
+                            }
+                          },
+                          "runAfter": {
+                            "承認者を読み取りだけにする": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "承認者に取り下げを知らせる": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "parameters": {
+                              "poster": "Flow bot",
+                              "location": "Chat with Flow bot",
+                              "body/recipient": "@outputs('承認者を取得する')?['body/internalemailaddress']",
+                              "body/messageBody": "<p class=\"editor-paragraph\">【取り下げ】承認をお願いしていた以下の申請は、申請者が取り下げました。回答は不要です。</p><p class=\"editor-paragraph\">件　名：@{outputs('申請を取得する')?['body/tkd_subject']}</p><p class=\"editor-paragraph\">申請者：@{outputs('申請を取得する')?['body/_tkd_appliedby_value@OData.Community.Display.V1.FormattedValue']}</p>"
+                            },
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                              "operationId": "PostMessageToConversation",
+                              "connectionName": "shared_teams-1"
+                            }
+                          },
+                          "runAfter": {
+                            "承認者を取得する": [
+                              "Succeeded"
+                            ]
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      },
+                      "runAfter": {
+                        "取り下げを承認結果に書き込む": [
+                          "Succeeded"
+                        ]
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {
+                      "承認結果を非アクティブにする": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "parameters": {
+                            "entityName": "tkd_approvalresults",
+                            "recordId": "@items('承認結果ごとに繰り返す')?['tkd_approvalresultid']",
+                            "item/statecode": 1,
+                            "item/statuscode": 2
+                          },
+                          "host": {
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                            "operationId": "UpdateOnlyRecord",
+                            "connectionName": "shared_commondataserviceforapps"
+                          }
+                        },
+                        "runAfter": {}
+                      }
+                    }
+                  },
+                  "runAfter": {}
+                }
+              },
+              "runAfter": {
+                "アクティブな承認結果を一覧にする": [
+                  "Succeeded"
+                ]
+              },
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              }
+            },
+            "依頼を完了にする": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tkd_withdrawalrequests",
+                  "recordId": "@triggerOutputs()?['body/tkd_withdrawalrequestid']",
+                  "item/tkd_withdrawalstatus": 10,
+                  "item/tkd_message": "申請を取り下げ、下書きに戻しました。"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              },
+              "runAfter": {
+                "承認結果ごとに繰り返す": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "ログを出力する（取り下げ）": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "greaterOrEquals": [
+                      2,
+                      "@parameters('ログの水準 (tkd_LogLevel)')"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "書き込む_ログを出力する（取り下げ）": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "tkd_eventlogs",
+                      "item/tkd_loglevel": 2,
+                      "item/tkd_eventid": "@workflow()?['run']?['id']",
+                      "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                      "item/tkd_logmessage": "申請「@{outputs('申請を取得する')?['body/tkd_subject']}」を、申請者が取り下げました。",
+                      "item/tkd_logcontent": "申請を下書きに戻す",
+                      "item/tkd_resourceid": "@outputs('申請を取得する')?['body/tkd_applicationid']",
+                      "item/tkd_userinformation": "@outputs('申請を取得する')?['body/_tkd_appliedby_value@OData.Community.Display.V1.FormattedValue']"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {
+                "依頼を完了にする": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "else": {
+            "actions": {
+              "受け付けられない理由": {
+                "type": "Compose",
+                "inputs": "@if(not(equals(triggerOutputs()?['body/_createdby_value'],outputs('申請を取得する')?['body/_tkd_appliedby_value'])),'取り下げられるのは申請者だけです。',if(not(equals(outputs('申請を取得する')?['body/tkd_applicationstatus'],10)),'提出していない申請は取り下げられません。','承認の処理が終わった申請は取り下げられません。'))",
+                "runAfter": {}
+              },
+              "依頼を断る": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "parameters": {
+                    "entityName": "tkd_withdrawalrequests",
+                    "recordId": "@triggerOutputs()?['body/tkd_withdrawalrequestid']",
+                    "item/tkd_withdrawalstatus": 90,
+                    "item/tkd_message": "@outputs('受け付けられない理由')"
+                  },
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                    "operationId": "UpdateOnlyRecord",
+                    "connectionName": "shared_commondataserviceforapps"
+                  }
+                },
+                "runAfter": {
+                  "受け付けられない理由": [
+                    "Succeeded"
+                  ]
+                }
+              },
+              "ログを出力する（取り下げ不可）": {
+                "type": "If",
+                "expression": {
+                  "and": [
+                    {
+                      "greaterOrEquals": [
+                        3,
+                        "@parameters('ログの水準 (tkd_LogLevel)')"
+                      ]
+                    }
+                  ]
+                },
+                "actions": {
+                  "書き込む_ログを出力する（取り下げ不可）": {
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "entityName": "tkd_eventlogs",
+                        "item/tkd_loglevel": 3,
+                        "item/tkd_eventid": "@workflow()?['run']?['id']",
+                        "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                        "item/tkd_logmessage": "申請「@{outputs('申請を取得する')?['body/tkd_subject']}」の取り下げを受け付けませんでした。@{outputs('受け付けられない理由')}",
+                        "item/tkd_logcontent": "取り下げられるか",
+                        "item/tkd_resourceid": "@outputs('申請を取得する')?['body/tkd_applicationid']"
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                        "operationId": "CreateRecord",
+                        "connectionName": "shared_commondataserviceforapps"
+                      }
+                    }
+                  }
+                },
+                "else": {
+                  "actions": {}
+                },
+                "runAfter": {
+                  "依頼を断る": [
+                    "Succeeded"
+                  ]
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "申請を取得する": [
+              "Succeeded"
+            ]
+          }
+        },
+        "失敗をログに残す": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "greaterOrEquals": [
+                  4,
+                  "@parameters('ログの水準 (tkd_LogLevel)')"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "書き込む_失敗をログに残す": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tkd_eventlogs",
+                  "item/tkd_loglevel": 4,
+                  "item/tkd_eventid": "@workflow()?['run']?['id']",
+                  "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                  "item/tkd_logmessage": "フロー「@{workflow()?['tags']?['flowDisplayName']}」が失敗しました。",
+                  "item/tkd_logcontent": "フロー全体",
+                  "item/tkd_logresult": "https://make.powerautomate.com/environments/@{workflow()?['tags']?['environmentName']}/flows/@{workflow()?['name']}/runs/@{workflow()?['run']?['name']}"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "取り下げられるか": [
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          }
+        },
+        "失敗で終わる": {
+          "type": "Terminate",
+          "inputs": {
+            "runStatus": "Failed",
+            "runError": {
+              "message": "途中の処理が失敗しました。実行の詳細で、赤い印のアクションを確認してください。"
+            }
+          },
+          "runAfter": {
+            "失敗をログに残す": [
+              "Succeeded",
+              "Failed"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "schemaVersion": "1.0.0.0"
+}

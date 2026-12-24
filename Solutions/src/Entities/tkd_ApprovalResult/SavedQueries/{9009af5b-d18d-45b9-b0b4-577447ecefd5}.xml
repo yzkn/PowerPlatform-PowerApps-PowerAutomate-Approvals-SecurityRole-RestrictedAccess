@@ -1,0 +1,50 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{9009af5b-d18d-45b9-b0b4-577447ecefd5}</savedqueryid>
+    <layoutxml>
+      <grid name="tkd_approvalresults" jump="tkd_summary" select="1" icon="1" preview="0">
+        <row name="tkd_approvalresult" id="tkd_approvalresultid">
+          <cell name="tkd_application" width="100" />
+          <cell name="a_2f463cdfaa154061ad442c1b39fa611f.tkd_appliedby" width="128" />
+          <cell name="createdon" width="100" />
+          <cell name="tkd_approverorder" width="100" />
+          <cell name="tkd_approver" width="100" />
+          <cell name="tkd_approvalstatus" width="138" />
+          <cell name="tkd_summary" width="300" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>64</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="tkd_approvalresult">
+          <attribute name="tkd_approvalresultid" />
+          <attribute name="tkd_summary" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <attribute name="tkd_approverorder" />
+          <attribute name="tkd_approver" />
+          <attribute name="tkd_application" />
+          <attribute name="tkd_approvalstatus" />
+          <link-entity alias="a_2f463cdfaa154061ad442c1b39fa611f" name="tkd_application" to="tkd_application" from="tkd_applicationid" link-type="outer" visible="false">
+            <attribute name="tkd_appliedby" />
+          </link-entity>
+          <attribute name="createdon" />
+          <order attribute="createdon" descending="true" />
+          <order attribute="tkd_approverorder" descending="true" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="承認結果検索ダイアログ ビュー" languagecode="1041" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

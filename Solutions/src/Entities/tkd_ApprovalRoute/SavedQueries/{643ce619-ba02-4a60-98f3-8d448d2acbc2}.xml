@@ -1,0 +1,57 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>1</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{643ce619-ba02-4a60-98f3-8d448d2acbc2}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="tkd_name" select="1" icon="1" preview="1">
+        <row name="result" id="tkd_approvalrouteid">
+          <cell name="tkd_order" width="100" />
+          <cell name="tkd_name" width="300" />
+          <cell name="tkd_approver1" width="100" />
+          <cell name="tkd_approver2" width="100" />
+          <cell name="tkd_approver3" width="100" />
+          <cell name="tkd_approver4" width="100" />
+          <cell name="tkd_approver5" width="100" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>4</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="tkd_approvalroute">
+          <attribute name="tkd_approvalrouteid" />
+          <attribute name="tkd_name" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <filter type="or" isquickfindfields="1">
+            <condition attribute="tkd_order" operator="eq" value="{1}" />
+            <condition attribute="tkd_name" operator="like" value="{0}" />
+            <condition attribute="tkd_approver1" operator="like" value="{0}" />
+            <condition attribute="tkd_approver2" operator="like" value="{0}" />
+            <condition attribute="tkd_approver3" operator="like" value="{0}" />
+            <condition attribute="tkd_approver4" operator="like" value="{0}" />
+            <condition attribute="tkd_approver5" operator="like" value="{0}" />
+          </filter>
+          <attribute name="tkd_order" />
+          <order attribute="tkd_order" descending="false" />
+          <order attribute="tkd_name" descending="false" />
+          <attribute name="tkd_approver1" />
+          <attribute name="tkd_approver2" />
+          <attribute name="tkd_approver3" />
+          <attribute name="tkd_approver4" />
+          <attribute name="tkd_approver5" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="アクティブな承認経路の簡易検索" languagecode="1041" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

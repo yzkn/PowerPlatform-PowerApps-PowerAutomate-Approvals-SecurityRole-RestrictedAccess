@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{4cff509c-eb9f-4e58-81d3-91bb6eafb1f4}</savedqueryid>
+    <layoutxml>
+      <grid name="tkd_attachmentimages" jump="tkd_subject" select="1" icon="1" preview="1">
+        <row name="tkd_attachmentimage" id="tkd_attachmentimageid">
+          <cell name="tkd_subject" width="300" />
+          <cell name="createdon" width="125" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>2</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="tkd_attachmentimage">
+          <attribute name="tkd_attachmentimageid" />
+          <attribute name="tkd_subject" />
+          <attribute name="createdon" />
+          <order attribute="tkd_subject" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="添付画像関連ビュー" languagecode="1041" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

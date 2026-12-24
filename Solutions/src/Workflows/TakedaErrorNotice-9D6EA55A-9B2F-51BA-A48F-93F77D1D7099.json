@@ -1,0 +1,101 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "tkd_sharedcommondataserviceforapps_d097f"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_teams-1": {
+        "api": {
+          "name": "shared_teams"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "tkd_sharedteams_e3d6b"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "管理者のメール (tkd_AdminMail)": {
+          "defaultValue": "なし",
+          "type": "String",
+          "metadata": {
+            "schemaName": "tkd_AdminMail",
+            "description": "Error 以上のログが残ったときに、Teams で知らせる相手のメールアドレス。「なし」にすると知らせない"
+          }
+        }
+      },
+      "triggers": {
+        "Error 以上のログが作成された場合": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "parameters": {
+              "subscriptionRequest/message": 1,
+              "subscriptionRequest/entityname": "tkd_eventlog",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filterexpression": "tkd_loglevel ge 4"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          }
+        }
+      },
+      "actions": {
+        "通知の宛先があるか": {
+          "type": "If",
+          "expression": {
+            "not": {
+              "equals": [
+                "@parameters('管理者のメール (tkd_AdminMail)')",
+                "なし"
+              ]
+            }
+          },
+          "actions": {
+            "管理者に知らせる": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "poster": "Flow bot",
+                  "location": "Chat with Flow bot",
+                  "body/recipient": "@parameters('管理者のメール (tkd_AdminMail)')",
+                  "body/messageBody": "<p class=\"editor-paragraph\">【エラー】承認ワークフローでエラーが起きました。</p><p class=\"editor-paragraph\">コンポーネント：@{triggerOutputs()?['body/tkd_logcomponent']}</p><p class=\"editor-paragraph\">メッセージ：@{triggerOutputs()?['body/tkd_logmessage']}</p><p class=\"editor-paragraph\">処理：@{triggerOutputs()?['body/tkd_logcontent']}</p><p class=\"editor-paragraph\">結果：@{triggerOutputs()?['body/tkd_logresult']}</p><p class=\"editor-paragraph\">ログ ID：@{triggerOutputs()?['body/tkd_logid']}</p>"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                  "operationId": "PostMessageToConversation",
+                  "connectionName": "shared_teams-1"
+                }
+              },
+              "runAfter": {}
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {}
+        }
+      }
+    }
+  },
+  "schemaVersion": "1.0.0.0"
+}

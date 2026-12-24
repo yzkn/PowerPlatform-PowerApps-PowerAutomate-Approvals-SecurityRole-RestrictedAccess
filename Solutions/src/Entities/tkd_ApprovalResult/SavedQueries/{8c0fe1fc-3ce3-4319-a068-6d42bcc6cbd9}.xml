@@ -1,0 +1,57 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>1</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{8c0fe1fc-3ce3-4319-a068-6d42bcc6cbd9}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="tkd_summary" select="1" icon="1" preview="1">
+        <row name="result" id="tkd_approvalresultid">
+          <cell name="tkd_application" width="100" />
+          <cell name="a_6ad4da5c5ec947698c8d833a2e7319d0.tkd_appliedby" width="128" />
+          <cell name="createdon" width="100" />
+          <cell name="tkd_approverorder" width="100" />
+          <cell name="tkd_approver" width="100" />
+          <cell name="tkd_approvalstatus" width="138" />
+          <cell name="tkd_summary" width="300" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>4</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="tkd_approvalresult">
+          <attribute name="tkd_approvalresultid" />
+          <attribute name="tkd_summary" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <filter type="or" isquickfindfields="1">
+            <condition attribute="tkd_summary" operator="like" value="{0}" />
+            <condition attribute="tkd_approver" operator="like" value="{0}" />
+            <condition attribute="tkd_approverorder" operator="eq" value="{1}" />
+            <condition attribute="tkd_application" operator="like" value="{0}" />
+            <condition attribute="tkd_approvalstatus" operator="like" value="{0}" />
+          </filter>
+          <attribute name="tkd_approverorder" />
+          <attribute name="tkd_approver" />
+          <attribute name="tkd_application" />
+          <attribute name="tkd_approvalstatus" />
+          <link-entity alias="a_6ad4da5c5ec947698c8d833a2e7319d0" name="tkd_application" to="tkd_application" from="tkd_applicationid" link-type="outer" visible="false">
+            <attribute name="tkd_appliedby" />
+          </link-entity>
+          <attribute name="createdon" />
+          <order attribute="createdon" descending="true" />
+          <order attribute="tkd_approverorder" descending="true" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="アクティブな承認結果の簡易検索" languagecode="1041" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

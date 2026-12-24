@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{bb165c9a-6097-46db-8ffe-f69e30a39f7d}</savedqueryid>
+    <layoutxml>
+      <grid name="tkd_approvalroutes" jump="tkd_name" select="1" icon="1" preview="0">
+        <row name="tkd_approvalroute" id="tkd_approvalrouteid">
+          <cell name="tkd_order" width="100" />
+          <cell name="tkd_name" width="300" />
+          <cell name="tkd_approver1" width="100" />
+          <cell name="tkd_approver2" width="100" />
+          <cell name="tkd_approver3" width="100" />
+          <cell name="tkd_approver4" width="100" />
+          <cell name="tkd_approver5" width="100" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>64</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="tkd_approvalroute">
+          <attribute name="tkd_approvalrouteid" />
+          <attribute name="tkd_name" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <attribute name="tkd_order" />
+          <order attribute="tkd_order" descending="false" />
+          <order attribute="tkd_name" descending="false" />
+          <attribute name="tkd_approver1" />
+          <attribute name="tkd_approver2" />
+          <attribute name="tkd_approver3" />
+          <attribute name="tkd_approver4" />
+          <attribute name="tkd_approver5" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="承認経路検索ダイアログ ビュー" languagecode="1041" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

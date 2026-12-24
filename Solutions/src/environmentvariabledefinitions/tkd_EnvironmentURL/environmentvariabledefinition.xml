@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="tkd_EnvironmentURL">
+  <defaultvalue>なし</defaultvalue>
+  <description default="環境の URL。フロー「初期設定」が設定する。「なし」のときは、フローが実行中の環境から求める">
+    <label description="環境の URL。フロー「初期設定」が設定する。「なし」のときは、フローが実行中の環境から求める" languagecode="1041" />
+  </description>
+  <displayname default="環境URL">
+    <label description="環境URL" languagecode="1041" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

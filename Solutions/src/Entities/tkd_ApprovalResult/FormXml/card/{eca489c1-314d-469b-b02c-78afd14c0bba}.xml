@@ -1,0 +1,163 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{eca489c1-314d-469b-b02c-78afd14c0bba}</formid>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab name="general" verticallayout="true" id="{13aafbbe-b8ce-4a9d-8e81-b3d6d556be08}" IsUserDefined="0">
+          <labels>
+            <label description="" languagecode="1041" />
+          </labels>
+          <columns>
+            <column width="25%">
+              <sections>
+                <section name="ColorStrip" showlabel="false" showbar="false" columns="1" IsUserDefined="0" id="{8ec379de-51f3-471a-92ca-f1f8cab8bd95}">
+                  <labels>
+                    <label description="ColorStrip" languagecode="1041" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{7e1a3799-0108-4961-9c0c-6cc1670a028b}" showlabel="false">
+                        <labels>
+                          <label description="" languagecode="1041" />
+                        </labels>
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+            <column width="75%">
+              <sections>
+                <section name="CardHeader" showlabel="false" showbar="false" columns="111" id="{6e117faf-f8ad-4916-9b21-b04f56cd5aad}" IsUserDefined="0">
+                  <labels>
+                    <label description="ヘッダー" languagecode="1041" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{3b07ab5a-7fed-4f4e-85b1-a215bf787836}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="ステータス" languagecode="1041" />
+                        </labels>
+                        <control id="statuscode" classid="{5D68B988-0661-4db2-BC3E-17598AD3BE6C}" datafieldname="statuscode" disabled="false" />
+                      </cell>
+                      <cell id="{c9c51499-478b-4f25-8248-80b94579ef47}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="" languagecode="1041" />
+                        </labels>
+                      </cell>
+                      <cell id="{3fdf9bad-15a9-42ad-b088-fa2a5f0fa84c}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="" languagecode="1041" />
+                        </labels>
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{532c905b-eddc-ba92-419c-b0686c25448e}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="申請" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_application" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="tkd_application" disabled="false" />
+                      </cell>
+                      <cell id="{679d574b-e165-88ec-c654-224b2dda834c}" showlabel="false">
+                        <labels>
+                          <label description="" languagecode="1041" />
+                        </labels>
+                      </cell>
+                      <cell id="{40351332-d511-4176-a1db-01a72c43a148}" showlabel="false">
+                        <labels>
+                          <label description="" languagecode="1041" />
+                        </labels>
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section name="CardDetails" showlabel="false" showbar="false" columns="1" id="{a0abbb08-793e-4d9b-a39f-18023d0d0508}" IsUserDefined="0">
+                  <labels>
+                    <label description="詳細" languagecode="1041" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{e2ae87c7-6eb2-12ea-57ac-3398466004b1}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="承認順" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_approverorder" classid="{C6D124CA-7EDA-4a60-AEA9-7FB8D318B68F}" datafieldname="tkd_approverorder" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{ad996659-295c-9572-c957-6ce9c9b14b52}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="承認者" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_approver" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="tkd_approver" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{1a802487-7c2a-30a1-3a90-82b107988e16}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="承認ステータス" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_approvalstatus" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="tkd_approvalstatus" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{258e2400-ef24-480b-8960-116e96a314bb}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="承認結果概要" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_summary" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="tkd_summary" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section name="CardFooter" showlabel="false" columns="1111" showbar="false" id="{b954c738-ea98-4374-ae1b-38f9dede7316}" IsUserDefined="0">
+                  <labels>
+                    <label description="フッター" languagecode="1041" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{49fd106c-3450-4e34-a6a6-6655e82fa721}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="所有者" languagecode="1041" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" disabled="false" />
+                      </cell>
+                      <cell id="{41f0c53d-612b-487b-b881-bd18912dee1b}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="作成日" languagecode="1041" />
+                        </labels>
+                        <control id="createdon" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="createdon" disabled="false" />
+                      </cell>
+                      <cell id="{3e7dc722-eb04-4986-97ce-600c427bb623}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="" languagecode="1041" />
+                        </labels>
+                      </cell>
+                      <cell id="{8cae53be-b380-4ebc-ae22-2e08584176a6}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="" languagecode="1041" />
+                        </labels>
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="情報" languagecode="1041" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="このエンティティ用のカード フォームです。" languagecode="1041" />
+    </Descriptions>
+  </systemform>
+</forms>

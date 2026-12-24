@@ -1,0 +1,774 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "tkd_sharedcommondataserviceforapps_d097f"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "ログの水準 (tkd_LogLevel)": {
+          "defaultValue": 2,
+          "type": "Int",
+          "metadata": {
+            "schemaName": "tkd_LogLevel",
+            "description": "この数以上のログだけを残す。0 = Trace、1 = Debug、2 = Information、3 = Warning、4 = Error、5 = Critical、6 = 残さない"
+          }
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "description": "メール アドレスを入力します。",
+                  "format": "email",
+                  "title": "ユーザー情報",
+                  "type": "string",
+                  "x-ms-content-hint": "EMAIL",
+                  "x-ms-dynamically-added": true
+                }
+              },
+              "required": []
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "dcff0cb5-79a5-4182-b4c3-8f5ca27708c7"
+          }
+        }
+      },
+      "actions": {
+        "環境変数を一覧にする": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "environmentvariablevalues",
+              "$filter": "schemaname eq '@{outputs('環境URLを格納する環境変数の名前')}'",
+              "$top": 1
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {
+            "環境URL": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "966fffb9-4fdd-4aac-a570-141d3edc5b9b"
+          }
+        },
+        "環境変数（環境URL）が存在するか": {
+          "type": "If",
+          "description": "length(outputs('環境変数を一覧にする')?['body/value'])",
+          "expression": {
+            "and": [
+              {
+                "greater": [
+                  "@length(outputs('環境変数を一覧にする')?['body/value'])",
+                  0
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "環境変数の値を更新する": {
+              "type": "OpenApiConnection",
+              "description": "first(outputs('環境変数を一覧にする')?['body/value'])?['environmentvariablevalueid']",
+              "inputs": {
+                "parameters": {
+                  "entityName": "environmentvariablevalues",
+                  "recordId": "@first(outputs('環境変数を一覧にする')?['body/value'])?['environmentvariablevalueid']",
+                  "item/value": "@outputs('環境URL')"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              },
+              "runAfter": {
+                "ログを出力する（環境変数が存在する）": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "65dd8e20-9d9c-4f80-ad29-c388d2348c51"
+              }
+            },
+            "ログを出力する（環境変数が存在する）": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "greaterOrEquals": [
+                      1,
+                      "@parameters('ログの水準 (tkd_LogLevel)')"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "書き込む_ログを出力する（環境変数が存在する）": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "tkd_eventlogs",
+                      "item/tkd_loglevel": 1,
+                      "item/tkd_eventid": "@workflow()?['run']?['id']",
+                      "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                      "item/tkd_userinformation": "@outputs('実行ユーザーメールアドレス')",
+                      "item/tkd_logmessage": "環境変数（環境URL）を取得しました。",
+                      "item/tkd_logcontent": "環境変数（環境URL）が存在するか",
+                      "item/tkd_logresult": "@first(outputs('環境変数を一覧にする')?['body/value'])?['value']"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  },
+                  "metadata": {
+                    "operationMetadataId": "7eb52ee0-9759-41cf-b977-e69092e0f43c"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {}
+            },
+            "ログを出力する（環境変数を更新）": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "greaterOrEquals": [
+                      2,
+                      "@parameters('ログの水準 (tkd_LogLevel)')"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "書き込む_ログを出力する（環境変数を更新）": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "tkd_eventlogs",
+                      "item/tkd_loglevel": 2,
+                      "item/tkd_eventid": "@workflow()?['run']?['id']",
+                      "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                      "item/tkd_userinformation": "@outputs('実行ユーザーメールアドレス')",
+                      "item/tkd_logmessage": "環境変数（環境URL）の値を更新しました。",
+                      "item/tkd_logcontent": "環境変数の値を更新する",
+                      "item/tkd_logresult": "@outputs('環境URL')"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  },
+                  "metadata": {
+                    "operationMetadataId": "0fe188d0-d2f2-431f-a7e9-862957d5944a"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {
+                "環境変数の値を更新する": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "else": {
+            "actions": {
+              "環境変数定義を一覧にする": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "parameters": {
+                    "entityName": "environmentvariabledefinitions",
+                    "$filter": "schemaname eq '@{outputs('環境URLを格納する環境変数の名前')}'",
+                    "$top": 1
+                  },
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                    "operationId": "ListRecords",
+                    "connectionName": "shared_commondataserviceforapps"
+                  }
+                },
+                "runAfter": {
+                  "ログを出力する（環境変数が存在しない）": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "d0db0f1b-ae2c-4f1d-942c-baeeee00d963"
+                }
+              },
+              "環境変数の定義（環境URL）が存在するか": {
+                "type": "If",
+                "description": "length(outputs('環境変数定義を一覧にする')?['body/value'])",
+                "expression": {
+                  "and": [
+                    {
+                      "greater": [
+                        "@length(outputs('環境変数定義を一覧にする')?['body/value'])",
+                        0
+                      ]
+                    }
+                  ]
+                },
+                "actions": {
+                  "環境変数の定義": {
+                    "type": "Compose",
+                    "description": "first(outputs('環境変数定義を一覧にする')?['body/value'])?['environmentvariabledefinitionid']",
+                    "inputs": "environmentvariabledefinitions(@{first(outputs('環境変数定義を一覧にする')?['body/value'])?['environmentvariabledefinitionid']})",
+                    "runAfter": {
+                      "ログを出力する（環境変数定義が存在する）": [
+                        "Succeeded"
+                      ]
+                    },
+                    "metadata": {
+                      "operationMetadataId": "f565b89c-6d2d-46c6-a7aa-1a1f441a3d4a"
+                    }
+                  },
+                  "環境変数の値を追加する": {
+                    "type": "OpenApiConnection",
+                    "description": "first(outputs('環境変数定義を一覧にする')?['body/value'])?['environmentvariabledefinitionid']",
+                    "inputs": {
+                      "parameters": {
+                        "entityName": "environmentvariablevalues",
+                        "item/schemaname": "@outputs('環境URLを格納する環境変数の名前')",
+                        "item/EnvironmentVariableDefinitionId@odata.bind": "@outputs('環境変数の定義')",
+                        "item/statuscode": 1,
+                        "item/value": "@outputs('環境URL')"
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                        "operationId": "CreateRecord",
+                        "connectionName": "shared_commondataserviceforapps"
+                      }
+                    },
+                    "runAfter": {
+                      "環境変数の定義": [
+                        "Succeeded"
+                      ]
+                    },
+                    "metadata": {
+                      "operationMetadataId": "0b71e066-8d1e-410a-b5ce-32ba92ace1d3"
+                    }
+                  },
+                  "ログを出力する（環境変数定義が存在する）": {
+                    "type": "If",
+                    "expression": {
+                      "and": [
+                        {
+                          "greaterOrEquals": [
+                            1,
+                            "@parameters('ログの水準 (tkd_LogLevel)')"
+                          ]
+                        }
+                      ]
+                    },
+                    "actions": {
+                      "書き込む_ログを出力する（環境変数定義が存在する）": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "parameters": {
+                            "entityName": "tkd_eventlogs",
+                            "item/tkd_loglevel": 1,
+                            "item/tkd_eventid": "@workflow()?['run']?['id']",
+                            "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                            "item/tkd_userinformation": "@outputs('実行ユーザーメールアドレス')",
+                            "item/tkd_logmessage": "環境変数の定義（環境URL）を取得しました。",
+                            "item/tkd_logcontent": "環境変数の定義（環境URL）が存在するか"
+                          },
+                          "host": {
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                            "operationId": "CreateRecord",
+                            "connectionName": "shared_commondataserviceforapps"
+                          }
+                        },
+                        "metadata": {
+                          "operationMetadataId": "d8cee8f3-cedc-4931-af78-390d4fd43d19"
+                        }
+                      }
+                    },
+                    "else": {
+                      "actions": {}
+                    },
+                    "runAfter": {}
+                  },
+                  "ログを出力する（環境変数を追加）": {
+                    "type": "If",
+                    "expression": {
+                      "and": [
+                        {
+                          "greaterOrEquals": [
+                            2,
+                            "@parameters('ログの水準 (tkd_LogLevel)')"
+                          ]
+                        }
+                      ]
+                    },
+                    "actions": {
+                      "書き込む_ログを出力する（環境変数を追加）": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "parameters": {
+                            "entityName": "tkd_eventlogs",
+                            "item/tkd_loglevel": 2,
+                            "item/tkd_eventid": "@workflow()?['run']?['id']",
+                            "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                            "item/tkd_userinformation": "@outputs('実行ユーザーメールアドレス')",
+                            "item/tkd_logmessage": "環境変数（環境URL）の値を追加しました。",
+                            "item/tkd_logcontent": "環境変数の値を追加する",
+                            "item/tkd_logresult": "@outputs('環境URL')"
+                          },
+                          "host": {
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                            "operationId": "CreateRecord",
+                            "connectionName": "shared_commondataserviceforapps"
+                          }
+                        },
+                        "metadata": {
+                          "operationMetadataId": "d0e2f3f7-81da-4da2-a0eb-68d6d0a82495"
+                        }
+                      }
+                    },
+                    "else": {
+                      "actions": {}
+                    },
+                    "runAfter": {
+                      "環境変数の値を追加する": [
+                        "Succeeded"
+                      ]
+                    }
+                  }
+                },
+                "else": {
+                  "actions": {
+                    "ログを出力する（環境変数定義が存在しない）": {
+                      "type": "If",
+                      "expression": {
+                        "and": [
+                          {
+                            "greaterOrEquals": [
+                              4,
+                              "@parameters('ログの水準 (tkd_LogLevel)')"
+                            ]
+                          }
+                        ]
+                      },
+                      "actions": {
+                        "書き込む_ログを出力する（環境変数定義が存在しない）": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "parameters": {
+                              "entityName": "tkd_eventlogs",
+                              "item/tkd_loglevel": 4,
+                              "item/tkd_eventid": "@workflow()?['run']?['id']",
+                              "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                              "item/tkd_userinformation": "@outputs('実行ユーザーメールアドレス')",
+                              "item/tkd_logmessage": "環境変数の定義（環境URL）を取得できませんでした。",
+                              "item/tkd_logcontent": "環境変数の定義（環境URL）が存在するか",
+                              "item/tkd_logresult": "https://make.powerautomate.com/environments/@{workflow()?['tags']?['environmentName']}/flows/@{workflow()?['name']}/runs/@{workflow()?['run']?['name']}"
+                            },
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                              "operationId": "CreateRecord",
+                              "connectionName": "shared_commondataserviceforapps"
+                            }
+                          },
+                          "metadata": {
+                            "operationMetadataId": "55bab744-8a9d-4c35-8bed-09238d7d2e48"
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      },
+                      "runAfter": {}
+                    },
+                    "Respond_to_a_Power_App_or_flow_1": {
+                      "type": "Response",
+                      "kind": "PowerApp",
+                      "inputs": {
+                        "schema": {
+                          "type": "object",
+                          "properties": {
+                            "issuccess": {
+                              "title": "IsSuccess",
+                              "x-ms-dynamically-added": true,
+                              "type": "boolean"
+                            },
+                            "message": {
+                              "title": "Message",
+                              "x-ms-dynamically-added": true,
+                              "type": "string"
+                            }
+                          },
+                          "additionalProperties": {}
+                        },
+                        "statusCode": 200,
+                        "body": {
+                          "issuccess": false,
+                          "message": "環境変数の定義が存在しないため、処理をスキップしました。"
+                        }
+                      },
+                      "runAfter": {
+                        "ログを出力する（環境変数定義が存在しない）": [
+                          "Succeeded"
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "efbf8341-054d-465e-971f-552d5cb4b76e"
+                      }
+                    },
+                    "終了_1": {
+                      "type": "Terminate",
+                      "inputs": {
+                        "runStatus": "Failed"
+                      },
+                      "runAfter": {
+                        "Respond_to_a_Power_App_or_flow_1": [
+                          "Succeeded"
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "6bdbb280-d54b-4f8e-8476-93926e959d00"
+                      }
+                    }
+                  }
+                },
+                "runAfter": {
+                  "環境変数定義を一覧にする": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "15fae602-e924-45cd-872b-c5f21952b20a"
+                }
+              },
+              "ログを出力する（環境変数が存在しない）": {
+                "type": "If",
+                "expression": {
+                  "and": [
+                    {
+                      "greaterOrEquals": [
+                        1,
+                        "@parameters('ログの水準 (tkd_LogLevel)')"
+                      ]
+                    }
+                  ]
+                },
+                "actions": {
+                  "書き込む_ログを出力する（環境変数が存在しない）": {
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "entityName": "tkd_eventlogs",
+                        "item/tkd_loglevel": 1,
+                        "item/tkd_eventid": "@workflow()?['run']?['id']",
+                        "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                        "item/tkd_userinformation": "@outputs('実行ユーザーメールアドレス')",
+                        "item/tkd_logmessage": "環境変数（環境URL）を取得できませんでした。",
+                        "item/tkd_logcontent": "環境変数（環境URL）が存在するか"
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                        "operationId": "CreateRecord",
+                        "connectionName": "shared_commondataserviceforapps"
+                      }
+                    },
+                    "metadata": {
+                      "operationMetadataId": "e1698648-206a-4a65-929e-384d9b5323f8"
+                    }
+                  }
+                },
+                "else": {
+                  "actions": {}
+                },
+                "runAfter": {}
+              }
+            }
+          },
+          "runAfter": {
+            "環境変数を一覧にする": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "86931bfb-b2c2-4b8c-8ee5-f9a35407b940"
+          }
+        },
+        "ユーザーレコードを取得する": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "systemusers",
+              "$top": 1
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {
+            "環境URLを格納する環境変数の名前": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "d34ae215-4e8e-45ef-9485-9e8559dff252"
+          }
+        },
+        "環境URLを格納する環境変数の名前": {
+          "type": "Compose",
+          "inputs": "tkd_EnvironmentURL",
+          "runAfter": {
+            "ログを出力する（フロー開始）": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "f374e76c-95e3-4723-aa94-4c5ea5a965f2"
+          }
+        },
+        "環境URL": {
+          "type": "Compose",
+          "description": "uriHost(first(outputs('ユーザーレコードを取得する')?['body/value'])?['@odata.id'])",
+          "inputs": "https://@{uriHost(first(outputs('ユーザーレコードを取得する')?['body/value'])?['@odata.id'])}",
+          "runAfter": {
+            "ログを出力する（ユーザーが存在する）": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "d1b34e2a-96ed-4b53-b30d-65fd9aa0a683"
+          }
+        },
+        "ログを出力する（フロー開始）": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "greaterOrEquals": [
+                  2,
+                  "@parameters('ログの水準 (tkd_LogLevel)')"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "書き込む_ログを出力する（フロー開始）": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tkd_eventlogs",
+                  "item/tkd_loglevel": 2,
+                  "item/tkd_eventid": "@workflow()?['run']?['id']",
+                  "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                  "item/tkd_userinformation": "@outputs('実行ユーザーメールアドレス')",
+                  "item/tkd_logmessage": "フロー「@{workflow()?['tags']?['flowDisplayName']}」を開始しました。",
+                  "item/tkd_logcontent": "フローを手動でトリガーする",
+                  "item/tkd_logresult": "@workflow()"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "実行ユーザーメールアドレス": [
+              "SUCCEEDED"
+            ]
+          }
+        },
+        "ログを出力する（ユーザーが存在する）": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "greaterOrEquals": [
+                  1,
+                  "@parameters('ログの水準 (tkd_LogLevel)')"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "書き込む_ログを出力する（ユーザーが存在する）": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tkd_eventlogs",
+                  "item/tkd_loglevel": 1,
+                  "item/tkd_eventid": "@workflow()?['run']?['id']",
+                  "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                  "item/tkd_userinformation": "@outputs('実行ユーザーメールアドレス')",
+                  "item/tkd_logmessage": "ユーザーレコードを取得しました。",
+                  "item/tkd_logcontent": "ユーザーレコードが存在するか",
+                  "item/tkd_logresult": "@{first(outputs('ユーザーレコードを取得する')?['body/value'])?['fullname']} @{first(outputs('ユーザーレコードを取得する')?['body/value'])?['internalemailaddress']}"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              },
+              "metadata": {
+                "operationMetadataId": "7e510a6d-9f32-444d-949e-71801929bb81"
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "ユーザーレコードを取得する": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Respond_to_a_Power_App_or_flow_2": {
+          "type": "Response",
+          "kind": "PowerApp",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "issuccess": {
+                  "title": "IsSuccess",
+                  "x-ms-dynamically-added": true,
+                  "type": "boolean"
+                },
+                "message": {
+                  "title": "Message",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                }
+              },
+              "additionalProperties": {}
+            },
+            "statusCode": 200,
+            "body": {
+              "issuccess": true,
+              "message": "環境URLとして「@{outputs('環境URL')}」を環境変数に設定しました。\n"
+            }
+          },
+          "runAfter": {
+            "環境変数（環境URL）が存在するか": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "b7bfbcce-3f8a-4739-a127-d431f09f7c3b"
+          }
+        },
+        "実行ユーザーメールアドレス": {
+          "type": "Compose",
+          "description": "coalesce(triggerOutputs()?['headers']?['x-ms-user-email'],triggerBody()?['email'],'')",
+          "inputs": "@coalesce(triggerOutputs()?['headers']?['x-ms-user-email'],triggerBody()?['email'],'')",
+          "runAfter": {}
+        },
+        "失敗をログに残す": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "greaterOrEquals": [
+                  4,
+                  "@parameters('ログの水準 (tkd_LogLevel)')"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "書き込む_失敗をログに残す": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tkd_eventlogs",
+                  "item/tkd_loglevel": 4,
+                  "item/tkd_eventid": "@workflow()?['run']?['id']",
+                  "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                  "item/tkd_logmessage": "フロー「@{workflow()?['tags']?['flowDisplayName']}」が失敗しました。",
+                  "item/tkd_logcontent": "フロー全体",
+                  "item/tkd_logresult": "https://make.powerautomate.com/environments/@{workflow()?['tags']?['environmentName']}/flows/@{workflow()?['name']}/runs/@{workflow()?['run']?['name']}"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Respond_to_a_Power_App_or_flow_2": [
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          }
+        },
+        "失敗で終わる": {
+          "type": "Terminate",
+          "inputs": {
+            "runStatus": "Failed",
+            "runError": {
+              "message": "途中の処理が失敗しました。実行の詳細で、赤い印のアクションを確認してください。"
+            }
+          },
+          "runAfter": {
+            "失敗をログに残す": [
+              "Succeeded",
+              "Failed"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

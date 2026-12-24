@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Role id="{df6a607b-da01-5f1a-83a7-e84410621702}" name="イベントログの削除" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsCustomizable>1</IsCustomizable>
+  <IsAutoAssigned>0</IsAutoAssigned>
+  <RolePrivileges>
+    <RolePrivilege name="prvDeletetkd_EventLog" level="Global" />
+    <RolePrivilege name="prvReadtkd_EventLog" level="Global" />
+  </RolePrivileges>
+</Role>
