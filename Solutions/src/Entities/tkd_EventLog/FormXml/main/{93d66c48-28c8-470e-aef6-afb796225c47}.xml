@@ -1,0 +1,180 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{93d66c48-28c8-470e-aef6-afb796225c47}</formid>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form headerdensity="HighWithControls">
+      <tabs>
+        <tab verticallayout="true" id="{5bdc1cdd-efd6-40f7-9b97-54efa44d1829}" IsUserDefined="1">
+          <labels>
+            <label description="全般" languagecode="1041" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{7ea73331-bbc7-4929-baca-9202b1134d75}">
+                  <labels>
+                    <label description="全般" languagecode="1041" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{778b3cbb-aaa8-41d0-bc08-9430d11047ad}">
+                        <labels>
+                          <label description="ログID" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_logid" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="tkd_logid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{19ee4220-54eb-4136-9241-a30da993eaf5}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="出力日" languagecode="1041" />
+                        </labels>
+                        <control id="createdon" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="createdon" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{0a2a2014-c361-4809-a98f-fa204f5e2d9a}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="ログレベル" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_loglevel" classid="{3EF39988-22BB-4F0B-BBBE-64B5A3748AEE}" datafieldname="tkd_loglevel" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{c2b33337-7e26-48db-b414-2a7e49de5093}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="イベントID" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_eventid" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="tkd_eventid" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{b0be78ea-68b0-41b5-8f72-f363a913cdd1}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="リソースID" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_resourceid" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="tkd_resourceid" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{b1b6509d-b5c4-4133-9b38-e733a77e827c}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="ユーザー情報" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_userinformation" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="tkd_userinformation" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{b9f4d5e9-c0e8-4969-ab22-b1d6985951b0}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="コンポーネント名" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_logcomponent" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="tkd_logcomponent" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{38af11b6-e2f6-46b3-970b-0b2a1742f251}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="関数名" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_logfunctionname" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="tkd_logfunctionname" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{85a4b274-5c54-4978-9aae-ded1b2589314}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="処理内容" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_logcontent" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="tkd_logcontent" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{491e1ba9-5b63-440b-9fd9-7a4f4667b252}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="処理結果" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_logresult" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="tkd_logresult" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{a79488c8-3613-4292-a621-d6b0be7c40ae}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="ログメッセージ" languagecode="1041" />
+                        </labels>
+                        <control id="tkd_logmessage" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="tkd_logmessage" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{ad1754c6-5e72-4da2-80eb-a1be978a9948}">
+                        <labels>
+                          <label description="所有者" languagecode="1041" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+      <header id="{a752f602-48db-411b-b8fe-370c774eaf42}" celllabelposition="Top" columns="111" labelwidth="115" celllabelalignment="Left">
+        <rows>
+          <row>
+            <cell id="{e9443f26-7b08-4748-9545-4eb37f94b6d6}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1041" />
+              </labels>
+            </cell>
+            <cell id="{75871995-0b55-46ba-8390-afcc8b64d484}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1041" />
+              </labels>
+            </cell>
+            <cell id="{e7b90b29-265f-4e72-a405-009935b3f1f9}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1041" />
+              </labels>
+            </cell>
+          </row>
+        </rows>
+      </header>
+      <footer id="{80576cbc-c3a8-424e-a59c-3cf0a546f621}" celllabelposition="Top" columns="111" labelwidth="115" celllabelalignment="Left">
+        <rows>
+          <row>
+            <cell id="{5d7b051a-6642-4816-8fc4-2d03634984a3}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1041" />
+              </labels>
+            </cell>
+            <cell id="{f6b1f63e-f153-46e6-89f9-05d0b384178f}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1041" />
+              </labels>
+            </cell>
+            <cell id="{1fdf4e50-7128-4cd4-b2f0-0076ec723cad}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1041" />
+              </labels>
+            </cell>
+          </row>
+        </rows>
+      </footer>
+      <DisplayConditions Order="0" FallbackForm="true">
+        <Everyone />
+      </DisplayConditions>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="情報" languagecode="1041" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="このエンティティ用のフォームです。" languagecode="1041" />
+    </Descriptions>
+  </systemform>
+</forms>

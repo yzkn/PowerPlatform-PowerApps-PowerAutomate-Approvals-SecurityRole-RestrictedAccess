@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="tkd_LogLevel">
+  <defaultvalue>2</defaultvalue>
+  <description default="この数以上のログだけを残す。0 = Trace、1 = Debug、2 = Information、3 = Warning、4 = Error、5 = Critical、6 = 残さない">
+    <label description="この数以上のログだけを残す。0 = Trace、1 = Debug、2 = Information、3 = Warning、4 = Error、5 = Critical、6 = 残さない" languagecode="1041" />
+  </description>
+  <displayname default="ログの水準">
+    <label description="ログの水準" languagecode="1041" />
+  </displayname>
+  <introducedversion>1.1.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000001</type>
+</environmentvariabledefinition>

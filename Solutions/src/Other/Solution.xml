@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml version="9.2.25032.196" SolutionPackageVersion="9.2" languagecode="1041" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.25032.196" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.25032.00196">
+  <SolutionManifest>
+    <UniqueName>Takeda</UniqueName>
+    <LocalizedNames>
+      <LocalizedName description="Takeda" languagecode="1041" />
+    </LocalizedNames>
+    <Descriptions />
+    <Version>1.1.0.0</Version>
+    <Managed>0</Managed>
+    <Publisher>
+      <UniqueName>tkd</UniqueName>
+      <LocalizedNames>
+        <LocalizedName description="tkd" languagecode="1041" />
+      </LocalizedNames>
+      <Descriptions />
+      <EMailAddress xsi:nil="true"></EMailAddress>
+      <SupportingWebsiteUrl xsi:nil="true"></SupportingWebsiteUrl>
+      <CustomizationPrefix>tkd</CustomizationPrefix>
+      <CustomizationOptionValuePrefix>93117</CustomizationOptionValuePrefix>
+      <Addresses>
+        <Address>
+          <AddressNumber>1</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City xsi:nil="true"></City>
+          <County xsi:nil="true"></County>
+          <Country xsi:nil="true"></Country>
+          <Fax xsi:nil="true"></Fax>
+          <FreightTermsCode xsi:nil="true"></FreightTermsCode>
+          <ImportSequenceNumber xsi:nil="true"></ImportSequenceNumber>
+          <Latitude xsi:nil="true"></Latitude>
+          <Line1 xsi:nil="true"></Line1>
+          <Line2 xsi:nil="true"></Line2>
+          <Line3 xsi:nil="true"></Line3>
+          <Longitude xsi:nil="true"></Longitude>
+          <Name xsi:nil="true"></Name>
+          <PostalCode xsi:nil="true"></PostalCode>
+          <PostOfficeBox xsi:nil="true"></PostOfficeBox>
+          <PrimaryContactName xsi:nil="true"></PrimaryContactName>
+          <ShippingMethodCode>1</ShippingMethodCode>
+          <StateOrProvince xsi:nil="true"></StateOrProvince>
+          <Telephone1 xsi:nil="true"></Telephone1>
+          <Telephone2 xsi:nil="true"></Telephone2>
+          <Telephone3 xsi:nil="true"></Telephone3>
+          <TimeZoneRuleVersionNumber xsi:nil="true"></TimeZoneRuleVersionNumber>
+          <UPSZone xsi:nil="true"></UPSZone>
+          <UTCOffset xsi:nil="true"></UTCOffset>
+          <UTCConversionTimeZoneCode xsi:nil="true"></UTCConversionTimeZoneCode>
+        </Address>
+        <Address>
+          <AddressNumber>2</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City xsi:nil="true"></City>
+          <County xsi:nil="true"></County>
+          <Country xsi:nil="true"></Country>
+          <Fax xsi:nil="true"></Fax>
+          <FreightTermsCode xsi:nil="true"></FreightTermsCode>
+          <ImportSequenceNumber xsi:nil="true"></ImportSequenceNumber>
+          <Latitude xsi:nil="true"></Latitude>
+          <Line1 xsi:nil="true"></Line1>
+          <Line2 xsi:nil="true"></Line2>
+          <Line3 xsi:nil="true"></Line3>
+          <Longitude xsi:nil="true"></Longitude>
+          <Name xsi:nil="true"></Name>
+          <PostalCode xsi:nil="true"></PostalCode>
+          <PostOfficeBox xsi:nil="true"></PostOfficeBox>
+          <PrimaryContactName xsi:nil="true"></PrimaryContactName>
+          <ShippingMethodCode>1</ShippingMethodCode>
+          <StateOrProvince xsi:nil="true"></StateOrProvince>
+          <Telephone1 xsi:nil="true"></Telephone1>
+          <Telephone2 xsi:nil="true"></Telephone2>
+          <Telephone3 xsi:nil="true"></Telephone3>
+          <TimeZoneRuleVersionNumber xsi:nil="true"></TimeZoneRuleVersionNumber>
+          <UPSZone xsi:nil="true"></UPSZone>
+          <UTCOffset xsi:nil="true"></UTCOffset>
+          <UTCConversionTimeZoneCode xsi:nil="true"></UTCConversionTimeZoneCode>
+        </Address>
+      </Addresses>
+    </Publisher>
+    <RootComponents>
+      <RootComponent type="1" schemaName="tkd_application" behavior="0" />
+      <RootComponent type="1" schemaName="tkd_approvalresult" behavior="0" />
+      <RootComponent type="1" schemaName="tkd_approvalroute" behavior="0" />
+      <RootComponent type="1" schemaName="tkd_attachmentfile" behavior="0" />
+      <RootComponent type="1" schemaName="tkd_attachmentimage" behavior="0" />
+      <RootComponent type="1" schemaName="tkd_eventlog" behavior="0" />
+      <RootComponent type="20" id="{7a37a231-6102-f011-bae3-000d3ace55f2}" behavior="0" />
+      <RootComponent type="20" id="{b4d18da2-6102-f011-bae3-000d3ace55f2}" behavior="0" />
+      <RootComponent type="431" schemaName="tkd_attachmentimage tkd_image" behavior="0" />
+      <RootComponent type="432" schemaName="tkd_attachmentimage" behavior="0" />
+      <RootComponent type="70" id="{c76d18d7-6605-f011-bae2-000d3ace55f2}" behavior="0" />
+      <RootComponent type="70" id="{cd3b1d1d-2806-f011-bae3-000d3ace55f2}" behavior="0" />
+      <RootComponent type="70" id="{f6e283b1-6605-f011-bae2-000d3ace55f2}" behavior="0" />
+      <RootComponent type="70" id="{f9e3f3ef-2706-f011-bae3-000d3ace55f2}" behavior="0" />
+      <RootComponent type="9" schemaName="tkd_applicationstatus" behavior="0" />
+      <RootComponent type="9" schemaName="tkd_applicationtype" behavior="0" />
+      <RootComponent type="9" schemaName="tkd_appricationresultstatus" behavior="0" />
+      <RootComponent type="9" schemaName="tkd_approvalstatus" behavior="0" />
+      <RootComponent type="9" schemaName="tkd_loglevel" behavior="0" />
+      <RootComponent type="9" schemaName="tkd_piority" behavior="0" />
+      <RootComponent type="29" id="{0aa1cb87-e105-f011-bae3-000d3ace55f2}" behavior="0" />
+      <RootComponent type="29" id="{207a0b0f-e709-f011-bae3-000d3ace55f2}" behavior="0" />
+      <RootComponent type="29" id="{2d1c97f1-9904-f011-bae3-000d3ace55f2}" behavior="0" />
+      <RootComponent type="29" id="{56e3e9e0-5d04-f011-bae3-000d3ace55f2}" behavior="0" />
+      <RootComponent type="29" id="{6f0fe5e0-0f02-f011-bae3-000d3ace55f2}" behavior="0" />
+      <RootComponent type="29" id="{8d1d33a9-d10e-f011-998a-000d3ace55f2}" behavior="0" />
+      <RootComponent type="29" id="{8d1f5536-6c09-f011-bae3-000d3ace55f2}" behavior="0" />
+      <RootComponent type="29" id="{99c22762-750b-f011-bae2-000d3ace55f2}" behavior="0" />
+      <RootComponent type="29" id="{ab36cc64-1402-f011-bae3-000d3ace55f2}" behavior="0" />
+      <RootComponent type="29" id="{d60cbc84-6709-f011-bae3-000d3ace55f2}" behavior="0" />
+      <RootComponent type="29" id="{d931800d-bb03-f011-bae3-000d3ace55f2}" behavior="0" />
+      <RootComponent type="29" id="{ddee8815-8204-f011-bae3-000d3ace55f2}" behavior="0" />
+      <RootComponent type="29" id="{f440479a-af03-f011-bae3-000d3ace55f2}" behavior="0" />
+      <RootComponent type="300" schemaName="tkd_8ce0fcb3fb86e01edefaultcommandlibrary_cb676" behavior="0" />
+      <RootComponent type="62" schemaName="tkd_67c351acb29222fd" behavior="0" />
+      <RootComponent type="62" schemaName="tkd_8ed7d26b91394bcb" behavior="0" />
+      <RootComponent type="62" schemaName="tkd_aa9f6c360a369928" behavior="0" />
+      <RootComponent type="80" schemaName="tkd_08dc03e07975d0f4" behavior="0" />
+      <RootComponent type="80" schemaName="tkd_8ce0fcb3fb86e01e" behavior="0" />
+      <RootComponent type="80" schemaName="tkd_b44ba418e2c6455a" behavior="0" />
+      <RootComponent type="380" schemaName="tkd_LogLevel" behavior="0" />
+      <RootComponent type="380" schemaName="tkd_AdminMail" behavior="0" />
+      <RootComponent type="380" schemaName="tkd_LogRetentionDays" behavior="0" />
+      <RootComponent type="380" schemaName="tkd_DelegateAfterDays" behavior="0" />
+      <RootComponent type="1" schemaName="tkd_WithdrawalRequest" behavior="0" />
+      <RootComponent type="20" id="{df6a607b-da01-5f1a-83a7-e84410621702}" behavior="0" />
+      <RootComponent type="61" schemaName="tkd_withdraw.js" behavior="0" />
+      <RootComponent type="29" id="{1cbf6aa4-2fc9-5e64-b45c-4e2625edaaec}" behavior="0" />
+      <RootComponent type="29" id="{6f218d3e-871e-5a76-a170-d86722886f8b}" behavior="0" />
+      <RootComponent type="29" id="{9d6ea55a-9b2f-51ba-a48f-93f77d1d7099}" behavior="0" />
+      <RootComponent type="29" id="{03710d94-c6d2-505d-9b1d-ac3a83c2e99e}" behavior="0" />
+    </RootComponents>
+    <MissingDependencies />
+  </SolutionManifest>
+</ImportExportXml>

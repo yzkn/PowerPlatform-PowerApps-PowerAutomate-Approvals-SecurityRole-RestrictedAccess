@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{2426668a-f20d-58d2-9df2-0f4077175d47}</savedqueryid>
+    <layoutxml><grid name="resultset" jump="tkd_name" select="1" icon="1" preview="1"><row name="result" id="tkd_withdrawalrequestid">
+      <cell name="tkd_name" width="260" /><cell name="tkd_application" width="160" /><cell name="createdby" width="160" /><cell name="createdon" width="150" /><cell name="tkd_withdrawalstatus" width="150" /><cell name="tkd_message" width="320" />
+    </row></grid></layoutxml>
+    <querytype>0</querytype>
+    <fetchxml><fetch version="1.0" mapping="logical"><entity name="tkd_withdrawalrequest">
+      <attribute name="tkd_withdrawalrequestid" /><attribute name="tkd_name" /><attribute name="tkd_application" /><attribute name="createdby" /><attribute name="createdon" /><attribute name="tkd_withdrawalstatus" /><attribute name="tkd_message" />
+      <filter type="and"><condition attribute="statecode" operator="eq" value="0" /></filter>
+      <order attribute="createdon" descending="true" />
+    </entity></fetch></fetchxml>
+    <IntroducedVersion>1.1.0.0</IntroducedVersion>
+    <LocalizedNames><LocalizedName description="アクティブな取り下げ依頼" languagecode="1041" /></LocalizedNames>
+  </savedquery>
+</savedqueries>

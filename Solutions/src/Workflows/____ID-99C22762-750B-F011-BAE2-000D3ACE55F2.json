@@ -1,0 +1,306 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "tkd_sharedcommondataserviceforapps_d097f"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "ログの水準 (tkd_LogLevel)": {
+          "defaultValue": 2,
+          "type": "Int",
+          "metadata": {
+            "schemaName": "tkd_LogLevel",
+            "description": "この数以上のログだけを残す。0 = Trace、1 = Debug、2 = Information、3 = Warning、4 = Error、5 = Critical、6 = 残さない"
+          }
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "description": "メール アドレスを入力します。",
+                  "format": "email",
+                  "title": "ユーザー情報",
+                  "type": "string",
+                  "x-ms-content-hint": "EMAIL",
+                  "x-ms-dynamically-added": true
+                }
+              },
+              "required": []
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "dcff0cb5-79a5-4182-b4c3-8f5ca27708c7"
+          }
+        }
+      },
+      "actions": {
+        "テーブル論理名": {
+          "type": "Compose",
+          "inputs": "tkd_eventlog",
+          "runAfter": {
+            "ログを出力する（フロー開始）": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "f374e76c-95e3-4723-aa94-4c5ea5a965f2"
+          }
+        },
+        "列論理名": {
+          "type": "Compose",
+          "inputs": "tkd_logid",
+          "runAfter": {
+            "テーブル論理名": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "f374e76c-95e3-4723-aa94-4c5ea5a965f2"
+          }
+        },
+        "シード値": {
+          "type": "Compose",
+          "inputs": 1,
+          "runAfter": {
+            "列論理名": [
+              "Succeeded"
+            ]
+          }
+        },
+        "バインドしていないアクションを実行する": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "actionName": "SetAutoNumberSeed",
+              "item/EntityName": "@outputs('テーブル論理名')",
+              "item/AttributeName": "@outputs('列論理名')",
+              "item/Value": "@outputs('シード値')"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "PerformUnboundAction",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {
+            "シード値": [
+              "Succeeded"
+            ]
+          }
+        },
+        "ログを出力する（フロー開始）": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "greaterOrEquals": [
+                  2,
+                  "@parameters('ログの水準 (tkd_LogLevel)')"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "書き込む_ログを出力する（フロー開始）": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tkd_eventlogs",
+                  "item/tkd_loglevel": 2,
+                  "item/tkd_eventid": "@workflow()?['run']?['id']",
+                  "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                  "item/tkd_userinformation": "@outputs('実行ユーザーメールアドレス')",
+                  "item/tkd_logmessage": "フロー「@{workflow()?['tags']?['flowDisplayName']}」を開始しました。",
+                  "item/tkd_logcontent": "フローを手動でトリガーする",
+                  "item/tkd_logresult": "@workflow()"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "実行ユーザーメールアドレス": [
+              "SUCCEEDED"
+            ]
+          }
+        },
+        "ログを出力する（SetAutoNumberSeed）": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "greaterOrEquals": [
+                  2,
+                  "@parameters('ログの水準 (tkd_LogLevel)')"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "書き込む_ログを出力する（SetAutoNumberSeed）": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tkd_eventlogs",
+                  "item/tkd_loglevel": 2,
+                  "item/tkd_eventid": "@workflow()?['run']?['id']",
+                  "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                  "item/tkd_userinformation": "@outputs('実行ユーザーメールアドレス')",
+                  "item/tkd_logmessage": "SetAutoNumberSeedアクションを実行しました。テーブル名：@{outputs('テーブル論理名')} 列名：@{outputs('列論理名')} シード値：@{outputs('シード値')}",
+                  "item/tkd_logcontent": "バインドしていないアクションを実行する",
+                  "item/tkd_logresult": "@outputs('バインドしていないアクションを実行する')?['body']"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "バインドしていないアクションを実行する": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Respond_to_a_Power_App_or_flow": {
+          "type": "Response",
+          "kind": "PowerApp",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "issuccess": {
+                  "title": "IsSuccess",
+                  "x-ms-dynamically-added": true,
+                  "type": "boolean"
+                },
+                "message": {
+                  "title": "Message",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                }
+              },
+              "additionalProperties": {}
+            },
+            "statusCode": 200,
+            "body": {
+              "issuccess": true,
+              "message": "テーブル「@{outputs('テーブル論理名')}」の列「@{outputs('列論理名')}」のシード値を「@{outputs('シード値')}」に設定しました。\n"
+            }
+          },
+          "runAfter": {
+            "ログを出力する（SetAutoNumberSeed）": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "b7bfbcce-3f8a-4739-a127-d431f09f7c3b"
+          }
+        },
+        "実行ユーザーメールアドレス": {
+          "type": "Compose",
+          "description": "coalesce(triggerOutputs()?['headers']?['x-ms-user-email'],triggerBody()?['email'],'')",
+          "inputs": "@coalesce(triggerOutputs()?['headers']?['x-ms-user-email'],triggerBody()?['email'],'')",
+          "runAfter": {}
+        },
+        "失敗をログに残す": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "greaterOrEquals": [
+                  4,
+                  "@parameters('ログの水準 (tkd_LogLevel)')"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "書き込む_失敗をログに残す": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tkd_eventlogs",
+                  "item/tkd_loglevel": 4,
+                  "item/tkd_eventid": "@workflow()?['run']?['id']",
+                  "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                  "item/tkd_logmessage": "フロー「@{workflow()?['tags']?['flowDisplayName']}」が失敗しました。",
+                  "item/tkd_logcontent": "フロー全体",
+                  "item/tkd_logresult": "https://make.powerautomate.com/environments/@{workflow()?['tags']?['environmentName']}/flows/@{workflow()?['name']}/runs/@{workflow()?['run']?['name']}"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Respond_to_a_Power_App_or_flow": [
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          }
+        },
+        "失敗で終わる": {
+          "type": "Terminate",
+          "inputs": {
+            "runStatus": "Failed",
+            "runError": {
+              "message": "途中の処理が失敗しました。実行の詳細で、赤い印のアクションを確認してください。"
+            }
+          },
+          "runAfter": {
+            "失敗をログに残す": [
+              "Succeeded",
+              "Failed"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

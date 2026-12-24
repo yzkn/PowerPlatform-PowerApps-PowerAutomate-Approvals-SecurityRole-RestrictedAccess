@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="tkd_LogRetentionDays">
+  <defaultvalue>0</defaultvalue>
+  <description default="この日数を過ぎたイベントログを毎日削除する。0 にすると削除しない">
+    <label description="この日数を過ぎたイベントログを毎日削除する。0 にすると削除しない" languagecode="1041" />
+  </description>
+  <displayname default="ログの保存日数">
+    <label description="ログの保存日数" languagecode="1041" />
+  </displayname>
+  <introducedversion>1.1.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000001</type>
+</environmentvariabledefinition>

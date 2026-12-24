@@ -1,0 +1,51 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{d637f4f8-543f-4360-9d99-ca95ac3c76a3}</savedqueryid>
+    <layoutxml>
+      <grid name="tkd_applications" jump="tkd_subject" select="1" icon="1" preview="1">
+        <row name="tkd_application" id="tkd_applicationid">
+          <cell name="tkd_piority" width="100" />
+          <cell name="tkd_applicationtype" width="100" />
+          <cell name="tkd_subject" width="300" />
+          <cell name="tkd_appliedby" width="100" />
+          <cell name="tkd_appliedon" width="100" />
+          <cell name="tkd_applicationstatus" width="138" />
+          <cell name="tkd_appricationresultstatus" width="100" />
+          <cell name="tkd_approvalroute" width="100" />
+          <cell name="tkd_summary" width="300" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>2</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="tkd_application">
+          <attribute name="tkd_applicationid" />
+          <attribute name="tkd_subject" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <attribute name="tkd_appliedon" />
+          <attribute name="tkd_summary" />
+          <attribute name="tkd_appliedby" />
+          <order attribute="tkd_appliedon" descending="true" />
+          <attribute name="tkd_piority" />
+          <attribute name="tkd_applicationtype" />
+          <attribute name="tkd_applicationstatus" />
+          <attribute name="tkd_appricationresultstatus" />
+          <attribute name="tkd_approvalroute" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="申請関連ビュー" languagecode="1041" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

@@ -1,0 +1,571 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "tkd_sharedcommondataserviceforapps_d097f"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_teams-1": {
+        "api": {
+          "name": "shared_teams"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "tkd_sharedteams_e3d6b"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "ログの水準 (tkd_LogLevel)": {
+          "defaultValue": 2,
+          "type": "Int",
+          "metadata": {
+            "schemaName": "tkd_LogLevel",
+            "description": "この数以上のログだけを残す。0 = Trace、1 = Debug、2 = Information、3 = Warning、4 = Error、5 = Critical、6 = 残さない"
+          }
+        },
+        "代理に回すまでの日数 (tkd_DelegateAfterDays)": {
+          "defaultValue": 3,
+          "type": "Int",
+          "metadata": {
+            "schemaName": "tkd_DelegateAfterDays",
+            "description": "承認の期限をこの日数だけ過ぎたら、代理の承認者に回す。0 にすると回さない"
+          }
+        },
+        "環境URL (tkd_EnvironmentURL)": {
+          "defaultValue": "なし",
+          "type": "String",
+          "metadata": {
+            "schemaName": "tkd_EnvironmentURL"
+          }
+        },
+        "承認アプリGUID (tkd_ApprovalAppGUID)": {
+          "defaultValue": "なし",
+          "type": "String",
+          "metadata": {
+            "schemaName": "tkd_ApprovalAppGUID"
+          }
+        }
+      },
+      "triggers": {
+        "毎朝 9 時": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "timeZone": "Tokyo Standard Time",
+            "startTime": "2026-01-01T00:00:00",
+            "schedule": {
+              "hours": [
+                "9"
+              ],
+              "minutes": [
+                0
+              ]
+            }
+          },
+          "description": "承認の期限を過ぎた承認を、毎日 1 回調べる"
+        }
+      },
+      "actions": {
+        "期限を過ぎた承認を一覧にする": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "tkd_approvalresults",
+              "$filter": "statecode eq 0 and (tkd_approvalstatus eq 10 or tkd_approvalstatus eq 11) and _tkd_approver_value ne null and tkd_dueon lt @{formatDateTime(convertTimeZone(utcNow(),'UTC','Tokyo Standard Time'),'yyyy-MM-dd')}",
+              "$orderby": "tkd_dueon asc"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {}
+        },
+        "承認ごとに繰り返す": {
+          "type": "Foreach",
+          "foreach": "@outputs('期限を過ぎた承認を一覧にする')?['body/value']",
+          "actions": {
+            "申請を取得する": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tkd_applications",
+                  "recordId": "@items('承認ごとに繰り返す')?['_tkd_application_value']"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              },
+              "runAfter": {}
+            },
+            "承認者を取得する": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "systemusers",
+                  "recordId": "@items('承認ごとに繰り返す')?['_tkd_approver_value']"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              },
+              "runAfter": {
+                "申請を取得する": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "承認経路を取得する": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tkd_approvalroutes",
+                  "$select": "tkd_duedays,_tkd_delegate_value",
+                  "$filter": "tkd_approvalrouteid eq @{coalesce(outputs('申請を取得する')?['body/_tkd_approvalroute_value'],'00000000-0000-0000-0000-000000000000')}",
+                  "$top": 1
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              },
+              "runAfter": {
+                "承認者を取得する": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "代理に回すか": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "greater": [
+                      "@parameters('代理に回すまでの日数 (tkd_DelegateAfterDays)')",
+                      0
+                    ]
+                  },
+                  {
+                    "greaterOrEquals": [
+                      "@div(sub(ticks(formatDateTime(convertTimeZone(utcNow(),'UTC','Tokyo Standard Time'),'yyyy-MM-dd')),ticks(items('承認ごとに繰り返す')?['tkd_dueon'])),864000000000)",
+                      "@parameters('代理に回すまでの日数 (tkd_DelegateAfterDays)')"
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@empty(items('承認ごとに繰り返す')?['_tkd_originalapprover_value'])",
+                      true
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@empty(first(outputs('承認経路を取得する')?['body/value'])?['_tkd_delegate_value'])",
+                      false
+                    ]
+                  },
+                  {
+                    "not": {
+                      "equals": [
+                        "@first(outputs('承認経路を取得する')?['body/value'])?['_tkd_delegate_value']",
+                        "@items('承認ごとに繰り返す')?['_tkd_approver_value']"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "equals": [
+                        "@first(outputs('承認経路を取得する')?['body/value'])?['_tkd_delegate_value']",
+                        "@outputs('申請を取得する')?['body/_tkd_appliedby_value']"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "actions": {
+                "代理の承認者を取得する": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "systemusers",
+                      "recordId": "@first(outputs('承認経路を取得する')?['body/value'])?['_tkd_delegate_value']"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "GetItem",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  },
+                  "runAfter": {}
+                },
+                "承認者を代理に替える": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "tkd_approvalresults",
+                      "recordId": "@items('承認ごとに繰り返す')?['tkd_approvalresultid']",
+                      "item/tkd_Approver@odata.bind": "/systemusers/@{first(outputs('承認経路を取得する')?['body/value'])?['_tkd_delegate_value']}",
+                      "item/tkd_originalapprover@odata.bind": "/systemusers/@{items('承認ごとに繰り返す')?['_tkd_approver_value']}",
+                      "item/tkd_dueon": "@if(equals(first(outputs('承認経路を取得する')?['body/value'])?['tkd_duedays'],null),null,formatDateTime(addDays(convertTimeZone(utcNow(),'UTC','Tokyo Standard Time'),int(coalesce(first(outputs('承認経路を取得する')?['body/value'])?['tkd_duedays'],0))),'yyyy-MM-dd'))",
+                      "item/tkd_lastremindedon": "@formatDateTime(convertTimeZone(utcNow(),'UTC','Tokyo Standard Time'),'yyyy-MM-dd')",
+                      "item/tkd_summary": "期限（@{items('承認ごとに繰り返す')?['tkd_dueon']}）を過ぎたため、@{outputs('承認者を取得する')?['body/fullname']}さんから代理の@{outputs('代理の承認者を取得する')?['body/fullname']}さんに回しました。「承認ステータス」と、この「承認結果概要」を変更して保存してください。"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  },
+                  "runAfter": {
+                    "代理の承認者を取得する": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "元の承認者を読み取りだけにする": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "actionName": "ModifyAccess",
+                      "item/Target": "tkd_approvalresults(@{items('承認ごとに繰り返す')?['tkd_approvalresultid']})",
+                      "item/PrincipalAccess": {
+                        "AccessMask": "ReadAccess",
+                        "Principal": {
+                          "@{string('@odata.type')}": "Microsoft.Dynamics.CRM.systemuser",
+                          "systemuserid": "@{items('承認ごとに繰り返す')?['_tkd_approver_value']}"
+                        }
+                      }
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "PerformUnboundAction",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  },
+                  "runAfter": {
+                    "承認者を代理に替える": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "代理の承認者に承認結果を共有する": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "actionName": "GrantAccess",
+                      "item/Target": "tkd_approvalresults(@{items('承認ごとに繰り返す')?['tkd_approvalresultid']})",
+                      "item/PrincipalAccess": {
+                        "AccessMask": "ReadAccess,WriteAccess",
+                        "Principal": {
+                          "@{string('@odata.type')}": "Microsoft.Dynamics.CRM.systemuser",
+                          "systemuserid": "@{first(outputs('承認経路を取得する')?['body/value'])?['_tkd_delegate_value']}"
+                        }
+                      }
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "PerformUnboundAction",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  },
+                  "runAfter": {
+                    "元の承認者を読み取りだけにする": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "代理の承認者に申請を共有する": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "actionName": "GrantAccess",
+                      "item/Target": "tkd_applications(@{outputs('申請を取得する')?['body/tkd_applicationid']})",
+                      "item/PrincipalAccess": {
+                        "AccessMask": "ReadAccess,AppendToAccess",
+                        "Principal": {
+                          "@{string('@odata.type')}": "Microsoft.Dynamics.CRM.systemuser",
+                          "systemuserid": "@{first(outputs('承認経路を取得する')?['body/value'])?['_tkd_delegate_value']}"
+                        }
+                      }
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "PerformUnboundAction",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  },
+                  "runAfter": {
+                    "代理の承認者に承認結果を共有する": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "代理の承認者に知らせる": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "poster": "Flow bot",
+                      "location": "Chat with Flow bot",
+                      "body/recipient": "@outputs('代理の承認者を取得する')?['body/internalemailaddress']",
+                      "body/messageBody": "<p class=\"editor-paragraph\">【承認依頼（代理）】承認の期限を過ぎたため、代理の承認者として回答をお願いします。</p><p class=\"editor-paragraph\">件　名：@{outputs('申請を取得する')?['body/tkd_subject']}</p><p class=\"editor-paragraph\">申請者：@{outputs('申請を取得する')?['body/_tkd_appliedby_value@OData.Community.Display.V1.FormattedValue']}</p><p class=\"editor-paragraph\">元の承認者：@{outputs('承認者を取得する')?['body/fullname']}</p><p class=\"editor-paragraph\">リンク：@{if(equals(parameters('環境URL (tkd_EnvironmentURL)'),'なし'),concat('https://',uriHost(outputs('申請を取得する')?['body/@odata.id'])),parameters('環境URL (tkd_EnvironmentURL)'))}/main.aspx?@{if(equals(parameters('承認アプリGUID (tkd_ApprovalAppGUID)'),'なし'),'appname=tkd_8ce0fcb3fb86e01e',concat('appid=',parameters('承認アプリGUID (tkd_ApprovalAppGUID)')))}&pagetype=entityrecord&etn=tkd_approvalresult&id=@{items('承認ごとに繰り返す')?['tkd_approvalresultid']}</p>"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                      "operationId": "PostMessageToConversation",
+                      "connectionName": "shared_teams-1"
+                    }
+                  },
+                  "runAfter": {
+                    "代理の承認者に申請を共有する": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "ログを出力する（代理に回した）": {
+                  "type": "If",
+                  "expression": {
+                    "and": [
+                      {
+                        "greaterOrEquals": [
+                          2,
+                          "@parameters('ログの水準 (tkd_LogLevel)')"
+                        ]
+                      }
+                    ]
+                  },
+                  "actions": {
+                    "書き込む_ログを出力する（代理に回した）": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "entityName": "tkd_eventlogs",
+                          "item/tkd_loglevel": 2,
+                          "item/tkd_eventid": "@workflow()?['run']?['id']",
+                          "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                          "item/tkd_logmessage": "申請「@{outputs('申請を取得する')?['body/tkd_subject']}」の承認を、@{outputs('承認者を取得する')?['body/internalemailaddress']} から代理の @{outputs('代理の承認者を取得する')?['body/internalemailaddress']} に回しました。",
+                          "item/tkd_logcontent": "代理に回すか",
+                          "item/tkd_resourceid": "@items('承認ごとに繰り返す')?['tkd_approvalresultid']"
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                          "operationId": "CreateRecord",
+                          "connectionName": "shared_commondataserviceforapps"
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  },
+                  "runAfter": {
+                    "代理の承認者に知らせる": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "今日はまだ催促していないか": {
+                    "type": "If",
+                    "expression": {
+                      "not": {
+                        "equals": [
+                          "@coalesce(items('承認ごとに繰り返す')?['tkd_lastremindedon'],'')",
+                          "@formatDateTime(convertTimeZone(utcNow(),'UTC','Tokyo Standard Time'),'yyyy-MM-dd')"
+                        ]
+                      }
+                    },
+                    "actions": {
+                      "承認者に催促する": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "parameters": {
+                            "poster": "Flow bot",
+                            "location": "Chat with Flow bot",
+                            "body/recipient": "@outputs('承認者を取得する')?['body/internalemailaddress']",
+                            "body/messageBody": "<p class=\"editor-paragraph\">【承認の催促】以下の申請の承認の期限を過ぎています。回答をお願いします。</p><p class=\"editor-paragraph\">件　名：@{outputs('申請を取得する')?['body/tkd_subject']}</p><p class=\"editor-paragraph\">申請者：@{outputs('申請を取得する')?['body/_tkd_appliedby_value@OData.Community.Display.V1.FormattedValue']}</p><p class=\"editor-paragraph\">期　限：@{items('承認ごとに繰り返す')?['tkd_dueon']}</p><p class=\"editor-paragraph\">リンク：@{if(equals(parameters('環境URL (tkd_EnvironmentURL)'),'なし'),concat('https://',uriHost(outputs('申請を取得する')?['body/@odata.id'])),parameters('環境URL (tkd_EnvironmentURL)'))}/main.aspx?@{if(equals(parameters('承認アプリGUID (tkd_ApprovalAppGUID)'),'なし'),'appname=tkd_8ce0fcb3fb86e01e',concat('appid=',parameters('承認アプリGUID (tkd_ApprovalAppGUID)')))}&pagetype=entityrecord&etn=tkd_approvalresult&id=@{items('承認ごとに繰り返す')?['tkd_approvalresultid']}</p>"
+                          },
+                          "host": {
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                            "operationId": "PostMessageToConversation",
+                            "connectionName": "shared_teams-1"
+                          }
+                        },
+                        "runAfter": {}
+                      },
+                      "催促した日を書き込む": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "parameters": {
+                            "entityName": "tkd_approvalresults",
+                            "recordId": "@items('承認ごとに繰り返す')?['tkd_approvalresultid']",
+                            "item/tkd_lastremindedon": "@formatDateTime(convertTimeZone(utcNow(),'UTC','Tokyo Standard Time'),'yyyy-MM-dd')"
+                          },
+                          "host": {
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                            "operationId": "UpdateOnlyRecord",
+                            "connectionName": "shared_commondataserviceforapps"
+                          }
+                        },
+                        "runAfter": {
+                          "承認者に催促する": [
+                            "Succeeded"
+                          ]
+                        }
+                      },
+                      "ログを出力する（催促）": {
+                        "type": "If",
+                        "expression": {
+                          "and": [
+                            {
+                              "greaterOrEquals": [
+                                2,
+                                "@parameters('ログの水準 (tkd_LogLevel)')"
+                              ]
+                            }
+                          ]
+                        },
+                        "actions": {
+                          "書き込む_ログを出力する（催促）": {
+                            "type": "OpenApiConnection",
+                            "inputs": {
+                              "parameters": {
+                                "entityName": "tkd_eventlogs",
+                                "item/tkd_loglevel": 2,
+                                "item/tkd_eventid": "@workflow()?['run']?['id']",
+                                "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                                "item/tkd_logmessage": "申請「@{outputs('申請を取得する')?['body/tkd_subject']}」の承認を、@{outputs('承認者を取得する')?['body/internalemailaddress']} に催促しました。",
+                                "item/tkd_logcontent": "承認者に催促する",
+                                "item/tkd_resourceid": "@items('承認ごとに繰り返す')?['tkd_approvalresultid']"
+                              },
+                              "host": {
+                                "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                                "operationId": "CreateRecord",
+                                "connectionName": "shared_commondataserviceforapps"
+                              }
+                            }
+                          }
+                        },
+                        "else": {
+                          "actions": {}
+                        },
+                        "runAfter": {
+                          "催促した日を書き込む": [
+                            "Succeeded"
+                          ]
+                        }
+                      }
+                    },
+                    "else": {
+                      "actions": {}
+                    },
+                    "runAfter": {}
+                  }
+                }
+              },
+              "runAfter": {
+                "承認経路を取得する": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "期限を過ぎた承認を一覧にする": [
+              "Succeeded"
+            ]
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          }
+        },
+        "失敗をログに残す": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "greaterOrEquals": [
+                  4,
+                  "@parameters('ログの水準 (tkd_LogLevel)')"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "書き込む_失敗をログに残す": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tkd_eventlogs",
+                  "item/tkd_loglevel": 4,
+                  "item/tkd_eventid": "@workflow()?['run']?['id']",
+                  "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                  "item/tkd_logmessage": "フロー「@{workflow()?['tags']?['flowDisplayName']}」が失敗しました。",
+                  "item/tkd_logcontent": "フロー全体",
+                  "item/tkd_logresult": "https://make.powerautomate.com/environments/@{workflow()?['tags']?['environmentName']}/flows/@{workflow()?['name']}/runs/@{workflow()?['run']?['name']}"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "承認ごとに繰り返す": [
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          }
+        },
+        "失敗で終わる": {
+          "type": "Terminate",
+          "inputs": {
+            "runStatus": "Failed",
+            "runError": {
+              "message": "途中の処理が失敗しました。実行の詳細で、赤い印のアクションを確認してください。"
+            }
+          },
+          "runAfter": {
+            "失敗をログに残す": [
+              "Succeeded",
+              "Failed"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "schemaVersion": "1.0.0.0"
+}

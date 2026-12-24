@@ -1,0 +1,51 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>0</isdefault>
+    <savedqueryid>{921fb1f4-04e7-4abc-84a0-a65739010dbd}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="tkd_subject" select="1" icon="1" preview="1">
+        <row name="result" id="tkd_applicationid">
+          <cell name="tkd_piority" width="100" />
+          <cell name="tkd_applicationtype" width="100" />
+          <cell name="tkd_subject" width="300" />
+          <cell name="tkd_appliedby" width="100" />
+          <cell name="tkd_appliedon" width="100" />
+          <cell name="tkd_applicationstatus" width="138" />
+          <cell name="tkd_appricationresultstatus" width="100" />
+          <cell name="tkd_approvalroute" width="100" />
+          <cell name="tkd_summary" width="300" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="tkd_application">
+          <attribute name="tkd_applicationid" />
+          <attribute name="tkd_subject" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="1" />
+          </filter>
+          <attribute name="tkd_appliedon" />
+          <attribute name="tkd_summary" />
+          <attribute name="tkd_appliedby" />
+          <order attribute="tkd_appliedon" descending="true" />
+          <attribute name="tkd_approvalroute" />
+          <attribute name="tkd_piority" />
+          <attribute name="tkd_applicationtype" />
+          <attribute name="tkd_applicationstatus" />
+          <attribute name="tkd_appricationresultstatus" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="非アクティブな申請" languagecode="1041" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

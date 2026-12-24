@@ -1,0 +1,32 @@
+<appaction uniquename="tkd__!c9c5341d06ff512ab029bc9eeb08ac06!tkd_08dc03e07975d0f4!tkd_application!0">
+  <appmoduleid>
+    <uniquename>tkd_08dc03e07975d0f4</uniquename>
+  </appmoduleid>
+  <buttonlabeltext default="取り下げる">
+    <label description="取り下げる" languagecode="1041" />
+  </buttonlabeltext>
+  <context>1</context>
+  <contextentity>
+    <logicalname>tkd_application</logicalname>
+  </contextentity>
+  <contextvalue>tkd_application</contextvalue>
+  <fonticon>Cancel</fonticon>
+  <hidden>0</hidden>
+  <iscustomizable>1</iscustomizable>
+  <isdisabled>0</isdisabled>
+  <isgrouptitlehidden>0</isgrouptitlehidden>
+  <location>0</location>
+  <name>!c9c5341d06ff512ab029bc9eeb08ac06</name>
+  <onclickeventjavascriptfunctionname>Takeda.withdraw</onclickeventjavascriptfunctionname>
+  <onclickeventjavascriptparameters>[{"type":5}]</onclickeventjavascriptparameters>
+  <onclickeventjavascriptwebresourceid>
+    <webresourceid>7feb9f51-d27e-5ec3-9669-f62a038a1ce7</webresourceid>
+  </onclickeventjavascriptwebresourceid>
+  <onclickeventtype>2</onclickeventtype>
+  <origin>0</origin>
+  <sequence>100100040.0000000000</sequence>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+  <type>0</type>
+  <visibilitytype>0</visibilitytype>
+</appaction>

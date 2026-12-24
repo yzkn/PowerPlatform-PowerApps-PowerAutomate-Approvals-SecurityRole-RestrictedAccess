@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="tkd_AdminMail">
+  <defaultvalue>なし</defaultvalue>
+  <description default="Error 以上のログが残ったときに、Teams で知らせる相手のメールアドレス。「なし」にすると知らせない">
+    <label description="Error 以上のログが残ったときに、Teams で知らせる相手のメールアドレス。「なし」にすると知らせない" languagecode="1041" />
+  </description>
+  <displayname default="管理者のメール">
+    <label description="管理者のメール" languagecode="1041" />
+  </displayname>
+  <introducedversion>1.1.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

@@ -1,0 +1,69 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>1</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{9e1a6b96-ab90-4d07-ab84-8e112cd41dbe}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="tkd_logid" select="1" icon="1" preview="1">
+        <row name="result" id="tkd_eventlogid">
+          <cell name="tkd_logid" width="125" />
+          <cell name="createdon" width="125" />
+          <cell name="tkd_loglevel" width="110" />
+          <cell name="tkd_eventid" width="113" />
+          <cell name="tkd_resourceid" width="113" />
+          <cell name="tkd_userinformation" width="124" />
+          <cell name="tkd_logcomponent" width="152" />
+          <cell name="tkd_logfunctionname" width="100" />
+          <cell name="tkd_logcontent" width="100" />
+          <cell name="tkd_logresult" width="100" />
+          <cell name="tkd_logmessage" width="138" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>4</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="tkd_eventlog">
+          <attribute name="tkd_eventlogid" />
+          <attribute name="tkd_logid" />
+          <attribute name="createdon" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <filter type="or" isquickfindfields="1">
+            <condition attribute="tkd_logid" operator="like" value="{0}" />
+            <condition attribute="tkd_eventid" operator="like" value="{0}" />
+            <condition attribute="tkd_userinformation" operator="like" value="{0}" />
+            <condition attribute="tkd_resourceid" operator="like" value="{0}" />
+            <condition attribute="tkd_loglevel" operator="like" value="{0}" />
+            <condition attribute="tkd_logmessage" operator="like" value="{0}" />
+            <condition attribute="tkd_logresult" operator="like" value="{0}" />
+            <condition attribute="tkd_logcontent" operator="like" value="{0}" />
+            <condition attribute="createdon" operator="on" value="{3}" />
+            <condition attribute="tkd_logcomponent" operator="like" value="{0}" />
+            <condition attribute="tkd_logfunctionname" operator="like" value="{0}" />
+          </filter>
+          <attribute name="tkd_loglevel" />
+          <attribute name="tkd_eventid" />
+          <attribute name="tkd_resourceid" />
+          <attribute name="tkd_userinformation" />
+          <attribute name="tkd_logcontent" />
+          <attribute name="tkd_logresult" />
+          <attribute name="tkd_logmessage" />
+          <order attribute="createdon" descending="true" />
+          <order attribute="tkd_logid" descending="true" />
+          <attribute name="tkd_logcomponent" />
+          <attribute name="tkd_logfunctionname" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="アクティブなイベントログの簡易検索" languagecode="1041" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

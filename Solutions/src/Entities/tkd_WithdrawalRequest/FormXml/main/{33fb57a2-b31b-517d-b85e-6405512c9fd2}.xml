@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{33fb57a2-b31b-517d-b85e-6405512c9fd2}</formid>
+    <IntroducedVersion>1.1.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs><tab verticallayout="true" id="{6a59a5e6-045d-502b-b643-1bf976f92579}" IsUserDefined="1"><labels><label description="全般" languagecode="1041" /></labels>
+        <columns><column width="100%"><sections><section showlabel="true" showbar="false" IsUserDefined="0" id="{5231c24b-bb3c-5387-8a45-091a6acf8084}" name="General"><labels><label description="取り下げ依頼" languagecode="1041" /></labels>
+        <rows>
+<row><cell id="{9028df55-4523-5418-ba84-13cfc55c43a1}"><labels><label description="件名" languagecode="1041" /></labels><control id="tkd_name" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="tkd_name" disabled="true" /></cell></row>
+<row><cell id="{b52b2f7b-38fd-5670-92fe-9e7a22387ca4}"><labels><label description="申請" languagecode="1041" /></labels><control id="tkd_application" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="tkd_application" disabled="true" /></cell></row>
+<row><cell id="{1dfb541b-45f0-576d-a4ca-e9f8f2f11ad6}"><labels><label description="処理の状況" languagecode="1041" /></labels><control id="tkd_withdrawalstatus" classid="{3EF39988-22BB-4F0B-BBBE-64B5A3748AEE}" datafieldname="tkd_withdrawalstatus" disabled="true" /></cell></row>
+<row><cell id="{0a56916d-4463-5589-82d3-0855e1d839fe}"><labels><label description="処理の結果" languagecode="1041" /></labels><control id="tkd_message" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="tkd_message" disabled="true" /></cell></row>
+<row><cell id="{41afb8cd-f10e-58e6-844c-876c5f1e2baf}"><labels><label description="依頼した人" languagecode="1041" /></labels><control id="createdby" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="createdby" disabled="true" /></cell></row>
+<row><cell id="{7e6dbf45-5ec0-5760-b4fc-3f8d9877e1ce}"><labels><label description="依頼した日時" languagecode="1041" /></labels><control id="createdon" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="createdon" disabled="true" /></cell></row>
+</rows></section></sections></column></columns></tab></tabs>
+      <DisplayConditions Order="0" FallbackForm="true"><Everyone /></DisplayConditions>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames><LocalizedName description="情報" languagecode="1041" /></LocalizedNames>
+  </systemform>
+</forms>

@@ -1,0 +1,365 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "tkd_sharedcommondataserviceforapps_d097f"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "ログの水準 (tkd_LogLevel)": {
+          "defaultValue": 2,
+          "type": "Int",
+          "metadata": {
+            "schemaName": "tkd_LogLevel",
+            "description": "この数以上のログだけを残す。0 = Trace、1 = Debug、2 = Information、3 = Warning、4 = Error、5 = Critical、6 = 残さない"
+          }
+        }
+      },
+      "triggers": {
+        "行が追加、変更、または削除された場合": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "parameters": {
+              "subscriptionRequest/message": 3,
+              "subscriptionRequest/entityname": "tkd_attachmentimage",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "tkd_image"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "ef18cfbe-8704-4873-8e15-c3fa07aadf49"
+          }
+        }
+      },
+      "actions": {
+        "ファイル名": {
+          "type": "Compose",
+          "inputs": "@{triggerOutputs()?['body/tkd_attachmentimageid']}.jpg",
+          "runAfter": {
+            "ログを出力する（フロー開始）": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "8b77521d-2c7b-402b-8076-405a6e7fa587"
+          }
+        },
+        "ファイル名が設定されているか": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "not": {
+                  "equals": [
+                    "@outputs('ファイル名')",
+                    ""
+                  ]
+                }
+              },
+              {
+                "equals": [
+                  "@outputs('ファイル名')",
+                  ".jpg"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "ファイル名を更新する": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tkd_attachmentimages",
+                  "recordId": "@triggerOutputs()?['body/tkd_attachmentimageid']",
+                  "item/tkd_filename": "@outputs('ファイル名')"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              },
+              "runAfter": {
+                "ログを出力する（ファイル名設定済）": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "ログを出力する（ファイル名設定済）": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "greaterOrEquals": [
+                      1,
+                      "@parameters('ログの水準 (tkd_LogLevel)')"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "書き込む_ログを出力する（ファイル名設定済）": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "tkd_eventlogs",
+                      "item/tkd_loglevel": 1,
+                      "item/tkd_eventid": "@workflow()?['run']?['id']",
+                      "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                      "item/tkd_userinformation": "@outputs('修正者を取得する')?['body/internalemailaddress']",
+                      "item/tkd_resourceid": "@triggerOutputs()?['body/tkd_attachmentfileid']",
+                      "item/tkd_logmessage": "ファイル名は「@{outputs('ファイル名')}」と設定されています。",
+                      "item/tkd_logcontent": "ファイル名が設定されているか"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {}
+            },
+            "ログを出力する（ファイル名更新）": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "greaterOrEquals": [
+                      1,
+                      "@parameters('ログの水準 (tkd_LogLevel)')"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "書き込む_ログを出力する（ファイル名更新）": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "tkd_eventlogs",
+                      "item/tkd_loglevel": 1,
+                      "item/tkd_eventid": "@workflow()?['run']?['id']",
+                      "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                      "item/tkd_userinformation": "@outputs('修正者を取得する')?['body/internalemailaddress']",
+                      "item/tkd_resourceid": "@triggerOutputs()?['body/tkd_attachmentfileid']",
+                      "item/tkd_logmessage": "ファイル名を「@{outputs('ファイル名')}」に更新しました。",
+                      "item/tkd_logcontent": "ファイル名を更新する"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {
+                "ファイル名を更新する": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "else": {
+            "actions": {
+              "ログを出力する（ファイル名未設定）": {
+                "type": "If",
+                "expression": {
+                  "and": [
+                    {
+                      "greaterOrEquals": [
+                        1,
+                        "@parameters('ログの水準 (tkd_LogLevel)')"
+                      ]
+                    }
+                  ]
+                },
+                "actions": {
+                  "書き込む_ログを出力する（ファイル名未設定）": {
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "entityName": "tkd_eventlogs",
+                        "item/tkd_loglevel": 1,
+                        "item/tkd_eventid": "@workflow()?['run']?['id']",
+                        "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                        "item/tkd_userinformation": "@outputs('修正者を取得する')?['body/internalemailaddress']",
+                        "item/tkd_resourceid": "@triggerOutputs()?['body/tkd_attachmentfileid']",
+                        "item/tkd_logmessage": "ファイル名が設定されていません。",
+                        "item/tkd_logcontent": "ファイル名が設定されているか"
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                        "operationId": "CreateRecord",
+                        "connectionName": "shared_commondataserviceforapps"
+                      }
+                    }
+                  }
+                },
+                "else": {
+                  "actions": {}
+                },
+                "runAfter": {}
+              }
+            }
+          },
+          "runAfter": {
+            "ファイル名": [
+              "Succeeded"
+            ]
+          }
+        },
+        "ログを出力する（フロー開始）": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "greaterOrEquals": [
+                  2,
+                  "@parameters('ログの水準 (tkd_LogLevel)')"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "書き込む_ログを出力する（フロー開始）": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tkd_eventlogs",
+                  "item/tkd_loglevel": 2,
+                  "item/tkd_eventid": "@workflow()?['run']?['id']",
+                  "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                  "item/tkd_userinformation": "@outputs('修正者を取得する')?['body/internalemailaddress']",
+                  "item/tkd_resourceid": "@triggerOutputs()?['body/tkd_attachmentimageid']",
+                  "item/tkd_logmessage": "フロー「@{workflow()?['tags']?['flowDisplayName']}」を開始しました。",
+                  "item/tkd_logcontent": "フローを手動でトリガーする",
+                  "item/tkd_logresult": "@workflow()"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "修正者を取得する": [
+              "SUCCEEDED"
+            ]
+          }
+        },
+        "修正者を取得する": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "systemusers",
+              "recordId": "@triggerOutputs()?['body/_modifiedby_value']"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {}
+        },
+        "失敗をログに残す": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "greaterOrEquals": [
+                  4,
+                  "@parameters('ログの水準 (tkd_LogLevel)')"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "書き込む_失敗をログに残す": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tkd_eventlogs",
+                  "item/tkd_loglevel": 4,
+                  "item/tkd_eventid": "@workflow()?['run']?['id']",
+                  "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                  "item/tkd_logmessage": "フロー「@{workflow()?['tags']?['flowDisplayName']}」が失敗しました。",
+                  "item/tkd_logcontent": "フロー全体",
+                  "item/tkd_logresult": "https://make.powerautomate.com/environments/@{workflow()?['tags']?['environmentName']}/flows/@{workflow()?['name']}/runs/@{workflow()?['run']?['name']}"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "ファイル名が設定されているか": [
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          }
+        },
+        "失敗で終わる": {
+          "type": "Terminate",
+          "inputs": {
+            "runStatus": "Failed",
+            "runError": {
+              "message": "途中の処理が失敗しました。実行の詳細で、赤い印のアクションを確認してください。"
+            }
+          },
+          "runAfter": {
+            "失敗をログに残す": [
+              "Succeeded",
+              "Failed"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

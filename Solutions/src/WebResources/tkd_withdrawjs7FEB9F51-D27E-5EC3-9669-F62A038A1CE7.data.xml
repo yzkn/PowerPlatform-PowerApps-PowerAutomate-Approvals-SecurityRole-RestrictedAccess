@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{7feb9f51-d27e-5ec3-9669-f62a038a1ce7}</WebResourceId>
+  <Name>tkd_withdraw.js</Name>
+  <DisplayName>コマンド「取り下げる」</DisplayName>
+  <WebResourceType>3</WebResourceType>
+  <IntroducedVersion>1.1.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/tkd_withdrawjs7FEB9F51-D27E-5EC3-9669-F62A038A1CE7</FileName>
+</WebResource>

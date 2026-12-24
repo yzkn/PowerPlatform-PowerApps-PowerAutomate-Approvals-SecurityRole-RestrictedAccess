@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="tkd_DelegateAfterDays">
+  <defaultvalue>3</defaultvalue>
+  <description default="承認の期限をこの日数だけ過ぎたら、代理の承認者に回す。0 にすると回さない">
+    <label description="承認の期限をこの日数だけ過ぎたら、代理の承認者に回す。0 にすると回さない" languagecode="1041" />
+  </description>
+  <displayname default="代理に回すまでの日数">
+    <label description="代理に回すまでの日数" languagecode="1041" />
+  </displayname>
+  <introducedversion>1.1.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000001</type>
+</environmentvariabledefinition>

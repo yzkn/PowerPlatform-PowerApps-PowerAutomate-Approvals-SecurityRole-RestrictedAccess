@@ -1,0 +1,838 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "tkd_sharedcommondataserviceforapps_d097f"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "ログの水準 (tkd_LogLevel)": {
+          "defaultValue": 2,
+          "type": "Int",
+          "metadata": {
+            "schemaName": "tkd_LogLevel",
+            "description": "この数以上のログだけを残す。0 = Trace、1 = Debug、2 = Information、3 = Warning、4 = Error、5 = Critical、6 = 残さない"
+          }
+        }
+      },
+      "triggers": {
+        "申請ステータスが「提出」の行が追加、変更された場合": {
+          "type": "OpenApiConnectionWebhook",
+          "description": "申請が提出されたら、所有権を刈り取り、承認処理を進める\n（申請ステータスが提出に更新して保存されたら、提出されたと見なす）",
+          "inputs": {
+            "parameters": {
+              "subscriptionRequest/message": 4,
+              "subscriptionRequest/entityname": "tkd_application",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "tkd_applicationstatus",
+              "subscriptionRequest/filterexpression": "tkd_applicationstatus eq 10"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "174b11f9-41d0-4711-8f50-87e9bcfcf433"
+          }
+        }
+      },
+      "actions": {
+        "申請レコードのGUID": {
+          "type": "Compose",
+          "inputs": "@triggerOutputs()?['body/tkd_applicationid']",
+          "runAfter": {
+            "ログを出力する（フロー開始）": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "68d392dd-5988-41df-92f9-22ac2823ddce"
+          }
+        },
+        "所有権の刈り取り": {
+          "type": "Scope",
+          "actions": {
+            "子フローを実行して、所有権を刈り取る": {
+              "type": "Workflow",
+              "inputs": {
+                "host": {
+                  "workflowReferenceName": "56e3e9e0-5d04-f011-bae3-000d3ace55f2"
+                },
+                "body": {
+                  "text": "@outputs('申請レコードのGUID')"
+                },
+                "retryPolicy": {
+                  "type": "none"
+                }
+              },
+              "metadata": {
+                "operationMetadataId": "1630cb07-d58f-404d-adbd-3f6eea9eff13"
+              }
+            },
+            "子フローの実行が正常に終了したか": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@body('子フローを実行して、所有権を刈り取る')?['issuccess']",
+                      true
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "子フローの実行結果メッセージ": {
+                  "type": "Compose",
+                  "inputs": "@body('子フローを実行して、所有権を刈り取る')?['message']",
+                  "metadata": {
+                    "operationMetadataId": "beb42c2e-af67-46ca-bcf8-7aeab9ac2e78"
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "終了": {
+                    "type": "Terminate",
+                    "inputs": {
+                      "runStatus": "Failed",
+                      "runError": {
+                        "message": "@{body('子フローを実行して、所有権を刈り取る')?['message']}"
+                      }
+                    },
+                    "metadata": {
+                      "operationMetadataId": "b2d49bc7-2005-46fc-bc3a-1d1cd59cc102"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "ログを出力する（子フロー実行）": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "d9965743-47fe-41d5-85ba-59485e722bbb"
+              }
+            },
+            "ログを出力する（子フロー実行）": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "greaterOrEquals": [
+                      1,
+                      "@parameters('ログの水準 (tkd_LogLevel)')"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "書き込む_ログを出力する（子フロー実行）": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "tkd_eventlogs",
+                      "item/tkd_loglevel": 1,
+                      "item/tkd_eventid": "@workflow()?['run']?['id']",
+                      "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                      "item/tkd_userinformation": "@outputs('修正者を取得する')?['body/internalemailaddress']",
+                      "item/tkd_logmessage": "子フロー「レコード更新_申請_子_申請レコードの所有権を刈り取る」を開始しました。",
+                      "item/tkd_logcontent": "子フローを実行して、所有権を刈り取る",
+                      "item/tkd_logresult": "@{body('子フローを実行して、所有権を刈り取る')?['issuccess']} @{body('子フローを実行して、所有権を刈り取る')?['message']}"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {
+                "子フローを実行して、所有権を刈り取る": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "既存チェック（承認結果レコード）": [
+              "SUCCEEDED"
+            ]
+          }
+        },
+        "申請者・承認者へのレコード共有": {
+          "type": "Scope",
+          "actions": {
+            "子フローを実行して、レコードを共有する": {
+              "type": "Workflow",
+              "inputs": {
+                "host": {
+                  "workflowReferenceName": "ddee8815-8204-f011-bae3-000d3ace55f2"
+                },
+                "body": {
+                  "text": "@outputs('申請レコードのGUID')"
+                },
+                "retryPolicy": {
+                  "type": "none"
+                }
+              },
+              "metadata": {
+                "operationMetadataId": "1630cb07-d58f-404d-adbd-3f6eea9eff13"
+              }
+            },
+            "子フローの実行が正常に終了したか_1": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@body('子フローを実行して、レコードを共有する')?['issuccess']",
+                      true
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "子フローの実行結果メッセージ_1": {
+                  "type": "Compose",
+                  "inputs": "@body('子フローを実行して、レコードを共有する')?['message']",
+                  "metadata": {
+                    "operationMetadataId": "beb42c2e-af67-46ca-bcf8-7aeab9ac2e78"
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "終了_1": {
+                    "type": "Terminate",
+                    "inputs": {
+                      "runStatus": "Failed",
+                      "runError": {
+                        "message": "@body('子フローを実行して、レコードを共有する')?['message']"
+                      }
+                    },
+                    "metadata": {
+                      "operationMetadataId": "b2d49bc7-2005-46fc-bc3a-1d1cd59cc102"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "ログを出力する（子フロー実行）1": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "d9965743-47fe-41d5-85ba-59485e722bbb"
+              }
+            },
+            "ログを出力する（子フロー実行）1": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "greaterOrEquals": [
+                      1,
+                      "@parameters('ログの水準 (tkd_LogLevel)')"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "書き込む_ログを出力する（子フロー実行）1": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "tkd_eventlogs",
+                      "item/tkd_loglevel": 1,
+                      "item/tkd_eventid": "@workflow()?['run']?['id']",
+                      "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                      "item/tkd_userinformation": "@outputs('修正者を取得する')?['body/internalemailaddress']",
+                      "item/tkd_logmessage": "子フロー「レコード更新_申請_子_申請レコードを共有する」を開始しました。",
+                      "item/tkd_logcontent": "子フローを実行して、レコードを共有する",
+                      "item/tkd_logresult": "@{body('子フローを実行して、レコードを共有する')?['issuccess']} @{body('子フローを実行して、レコードを共有する')?['message']}"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {
+                "子フローを実行して、レコードを共有する": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "申請結果の更新（ロック済）": [
+              "Succeeded"
+            ]
+          }
+        },
+        "承認結果レコードを作成・紐づける": {
+          "type": "Scope",
+          "actions": {
+            "子フローを実行して、承認結果レコードを作成・紐づける": {
+              "type": "Workflow",
+              "inputs": {
+                "host": {
+                  "workflowReferenceName": "2d1c97f1-9904-f011-bae3-000d3ace55f2"
+                },
+                "body": {
+                  "text": "@outputs('申請レコードのGUID')"
+                },
+                "retryPolicy": {
+                  "type": "none"
+                }
+              },
+              "metadata": {
+                "operationMetadataId": "1630cb07-d58f-404d-adbd-3f6eea9eff13"
+              }
+            },
+            "子フローの実行が正常に終了したか_2": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@body('子フローを実行して、承認結果レコードを作成・紐づける')?['issuccess']",
+                      true
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "子フローの実行結果メッセージ_2": {
+                  "type": "Compose",
+                  "inputs": "@body('子フローを実行して、承認結果レコードを作成・紐づける')?['message']",
+                  "metadata": {
+                    "operationMetadataId": "beb42c2e-af67-46ca-bcf8-7aeab9ac2e78"
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "終了_2": {
+                    "type": "Terminate",
+                    "inputs": {
+                      "runStatus": "Failed",
+                      "runError": {
+                        "message": "@body('子フローを実行して、承認結果レコードを作成・紐づける')?['message']"
+                      }
+                    },
+                    "metadata": {
+                      "operationMetadataId": "b2d49bc7-2005-46fc-bc3a-1d1cd59cc102"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "ログを出力する（子フロー実行）2": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "d9965743-47fe-41d5-85ba-59485e722bbb"
+              }
+            },
+            "ログを出力する（子フロー実行）2": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "greaterOrEquals": [
+                      1,
+                      "@parameters('ログの水準 (tkd_LogLevel)')"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "書き込む_ログを出力する（子フロー実行）2": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "tkd_eventlogs",
+                      "item/tkd_loglevel": 1,
+                      "item/tkd_eventid": "@workflow()?['run']?['id']",
+                      "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                      "item/tkd_userinformation": "@outputs('修正者を取得する')?['body/internalemailaddress']",
+                      "item/tkd_logmessage": "子フロー「レレコード更新_申請_子_承認結果レコードを作成・紐づける」を開始しました。",
+                      "item/tkd_logcontent": "子フローを実行して、承認結果レコードを作成・紐づける",
+                      "item/tkd_logresult": "@{body('子フローを実行して、承認結果レコードを作成・紐づける')?['issuccess']} @{body('子フローを実行して、承認結果レコードを作成・紐づける')?['message']}"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {
+                "子フローを実行して、承認結果レコードを作成・紐づける": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "申請結果の更新（進行中）": [
+              "Succeeded"
+            ]
+          }
+        },
+        "申請結果の更新（進行中）": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "tkd_applications",
+              "recordId": "@outputs('申請レコードのGUID')",
+              "item/tkd_appricationresultstatus": 12
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "UpdateOnlyRecord",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {
+            "申請者・承認者へのレコード共有": [
+              "Succeeded"
+            ]
+          }
+        },
+        "申請結果の更新（ロック済）": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "tkd_applications",
+              "recordId": "@outputs('申請レコードのGUID')",
+              "item/tkd_appricationresultstatus": 11
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "UpdateOnlyRecord",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {
+            "所有権の刈り取り": [
+              "Succeeded"
+            ]
+          }
+        },
+        "ログを出力する（フロー開始）": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "greaterOrEquals": [
+                  2,
+                  "@parameters('ログの水準 (tkd_LogLevel)')"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "書き込む_ログを出力する（フロー開始）": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tkd_eventlogs",
+                  "item/tkd_loglevel": 2,
+                  "item/tkd_eventid": "@workflow()?['run']?['id']",
+                  "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                  "item/tkd_userinformation": "@outputs('修正者を取得する')?['body/internalemailaddress']",
+                  "item/tkd_logmessage": "フロー「@{workflow()?['tags']?['flowDisplayName']}」を開始しました。",
+                  "item/tkd_logcontent": "フローを手動でトリガーする",
+                  "item/tkd_logresult": "@workflow()"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "修正者を取得する": [
+              "SUCCEEDED"
+            ]
+          }
+        },
+        "ログを出力する（フロー終了）": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "greaterOrEquals": [
+                  2,
+                  "@parameters('ログの水準 (tkd_LogLevel)')"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "書き込む_ログを出力する（フロー終了）": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tkd_eventlogs",
+                  "item/tkd_loglevel": 2,
+                  "item/tkd_eventid": "@workflow()?['run']?['id']",
+                  "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                  "item/tkd_userinformation": "@outputs('修正者を取得する')?['body/internalemailaddress']",
+                  "item/tkd_logmessage": "フローを終了します。",
+                  "item/tkd_logcontent": "フロー終了"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "承認結果レコードを作成・紐づける": [
+              "Succeeded"
+            ]
+          }
+        },
+        "修正者を取得する": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "systemusers",
+              "recordId": "@triggerOutputs()?['body/_modifiedby_value']"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {}
+        },
+        "変数「承認結果一覧」を初期化する（昇順でソート）": {
+          "type": "InitializeVariable",
+          "description": "sort(outputs('申請レコードを取得する')?['body/tkd_ApprovalResult_tkd_Application_tkd_Application'], 'tkd_approverorder')",
+          "inputs": {
+            "variables": [
+              {
+                "name": "承認結果一覧",
+                "type": "array",
+                "value": "@sort(outputs('申請レコードを取得する')?['body/tkd_ApprovalResult_tkd_Application_tkd_Application'], 'tkd_approverorder')"
+              }
+            ]
+          },
+          "runAfter": {
+            "申請レコードを取得する": [
+              "SUCCEEDED"
+            ]
+          }
+        },
+        "申請レコードを取得する": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "tkd_applications",
+              "recordId": "@outputs('申請レコードのGUID')",
+              "$expand": "tkd_ApprovalResult_tkd_Application_tkd_Application"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {
+            "申請レコードのGUID": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "d003d48b-b98b-45d6-a5a4-86ea76a9a0f3"
+          }
+        },
+        "既存チェック（承認結果レコード）": {
+          "type": "Scope",
+          "actions": {
+            "ログを出力する（承認結果一覧）": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "greaterOrEquals": [
+                      1,
+                      "@parameters('ログの水準 (tkd_LogLevel)')"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "書き込む_ログを出力する（承認結果一覧）": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "tkd_eventlogs",
+                      "item/tkd_loglevel": 1,
+                      "item/tkd_eventid": "@workflow()?['run']?['id']",
+                      "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                      "item/tkd_userinformation": "@outputs('修正者を取得する')?['body/internalemailaddress']",
+                      "item/tkd_logmessage": "承認結果一覧を設定しました。",
+                      "item/tkd_logcontent": "変数「承認結果一覧」を初期化する（昇順でソート）",
+                      "item/tkd_logresult": "@join(variables('承認結果一覧'),';')"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {}
+            },
+            "アクティブな承認結果一覧を取得する": {
+              "type": "Query",
+              "inputs": {
+                "from": "@variables('承認結果一覧')",
+                "where": "@equals(item()?['statecode'],0)"
+              },
+              "runAfter": {
+                "ログを出力する（承認結果一覧）": [
+                  "SUCCEEDED"
+                ]
+              }
+            },
+            "アクティブな承認結果一覧の要素数が0か": {
+              "type": "If",
+              "description": "length(body('アクティブな承認結果一覧を取得する'))",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@length(body('アクティブな承認結果一覧を取得する'))",
+                      0
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "ログを出力する（アクティブな承認結果一覧が空）": {
+                  "type": "If",
+                  "expression": {
+                    "and": [
+                      {
+                        "greaterOrEquals": [
+                          1,
+                          "@parameters('ログの水準 (tkd_LogLevel)')"
+                        ]
+                      }
+                    ]
+                  },
+                  "actions": {
+                    "書き込む_ログを出力する（アクティブな承認結果一覧が空）": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "entityName": "tkd_eventlogs",
+                          "item/tkd_loglevel": 1,
+                          "item/tkd_eventid": "@workflow()?['run']?['id']",
+                          "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                          "item/tkd_userinformation": "@outputs('修正者を取得する')?['body/internalemailaddress']",
+                          "item/tkd_logmessage": "アクティブな承認結果一覧は空です。",
+                          "item/tkd_logcontent": "アクティブな承認結果一覧を取得する"
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                          "operationId": "CreateRecord",
+                          "connectionName": "shared_commondataserviceforapps"
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  },
+                  "runAfter": {}
+                }
+              },
+              "else": {
+                "actions": {
+                  "ログを出力する（アクティブな承認結果一覧）": {
+                    "type": "If",
+                    "expression": {
+                      "and": [
+                        {
+                          "greaterOrEquals": [
+                            1,
+                            "@parameters('ログの水準 (tkd_LogLevel)')"
+                          ]
+                        }
+                      ]
+                    },
+                    "actions": {
+                      "書き込む_ログを出力する（アクティブな承認結果一覧）": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "parameters": {
+                            "entityName": "tkd_eventlogs",
+                            "item/tkd_loglevel": 1,
+                            "item/tkd_eventid": "@workflow()?['run']?['id']",
+                            "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                            "item/tkd_userinformation": "@outputs('修正者を取得する')?['body/internalemailaddress']",
+                            "item/tkd_logmessage": "アクティブな承認結果一覧を設定しました。",
+                            "item/tkd_logcontent": "アクティブな承認結果一覧を取得する",
+                            "item/tkd_logresult": "@join(body('アクティブな承認結果一覧を取得する'),';')"
+                          },
+                          "host": {
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                            "operationId": "CreateRecord",
+                            "connectionName": "shared_commondataserviceforapps"
+                          }
+                        }
+                      }
+                    },
+                    "else": {
+                      "actions": {}
+                    },
+                    "runAfter": {}
+                  },
+                  "既存レコードがある場合は終了": {
+                    "type": "Terminate",
+                    "inputs": {
+                      "runStatus": "Succeeded"
+                    },
+                    "runAfter": {
+                      "ログを出力する（アクティブな承認結果一覧）": [
+                        "SUCCEEDED"
+                      ]
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "アクティブな承認結果一覧を取得する": [
+                  "SUCCEEDED"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "変数「承認結果一覧」を初期化する（昇順でソート）": [
+              "SUCCEEDED"
+            ]
+          }
+        },
+        "失敗をログに残す": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "greaterOrEquals": [
+                  4,
+                  "@parameters('ログの水準 (tkd_LogLevel)')"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "書き込む_失敗をログに残す": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tkd_eventlogs",
+                  "item/tkd_loglevel": 4,
+                  "item/tkd_eventid": "@workflow()?['run']?['id']",
+                  "item/tkd_logcomponent": "@workflow()?['tags']?['flowDisplayName']",
+                  "item/tkd_logmessage": "フロー「@{workflow()?['tags']?['flowDisplayName']}」が失敗しました。",
+                  "item/tkd_logcontent": "フロー全体",
+                  "item/tkd_logresult": "https://make.powerautomate.com/environments/@{workflow()?['tags']?['environmentName']}/flows/@{workflow()?['name']}/runs/@{workflow()?['run']?['name']}"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "ログを出力する（フロー終了）": [
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          }
+        },
+        "失敗で終わる": {
+          "type": "Terminate",
+          "inputs": {
+            "runStatus": "Failed",
+            "runError": {
+              "message": "途中の処理が失敗しました。実行の詳細で、赤い印のアクションを確認してください。"
+            }
+          },
+          "runAfter": {
+            "失敗をログに残す": [
+              "Succeeded",
+              "Failed"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}
